@@ -142,13 +142,14 @@ button { font: inherit; color: inherit; }
 /* Dorso: solo el color de la categoría */
 .carta-dorso {
   background: var(--acento);
-  border: 1px solid rgba(0,0,0,.18);
+  border: 8px solid #fff;
   transform: rotateY(180deg);
 }
 /* Anverso: blanco, con la textura como marca de agua */
 .carta-cara {
   background: #fff; color: var(--tinta);
-  padding: 1.5rem 1.4rem 1.3rem;
+  border: 8px solid var(--acento);
+  padding: 1.2rem 1.1rem 1.1rem;
   display: flex; flex-direction: column; gap: .55rem;
   overflow: hidden;
 }

@@ -26,13 +26,14 @@ window.OKA_CONTENIDOS = {
       {
         titulo: 'Sensor de satisfactores',
         lema: 'Para leer las necesidades',
-        texto: 'Herramienta para identificar y valorar los satisfactores de las necesidades humanas en grupos y comunidades.'
+        texto: 'Herramienta para identificar y valorar los satisfactores de las necesidades humanas en grupos y comunidades.',
+        enlaces: [{ texto: 'Abrir el sensor de satisfactores', url: 'https://okaconsultores-afk.github.io/sensor-satisfactores/' }]
       },
       {
         titulo: 'Diseñador de talleres de co-creación lúdica',
         lema: 'Para enseñar jugando',
         texto: 'Diseño de actividades y talleres lúdicos que activan la creación colectiva.',
-        enlaces: [{ texto: 'Diseña un taller', url: 'https://growthwithin.info/dev/oka/yurupari/V3.3.3/' }]
+        enlaces: [{ texto: 'Diseña un taller', url: 'https://okaconsultores-afk.github.io/yurupari.github.io/' }]
       }
     ]
   },

@@ -65,7 +65,14 @@ window.OKA_CONTENIDOS = {
       {
         titulo: 'Mapa de experiencias',
         lema: 'Para ver el recorrido completo',
-        texto: 'Cartografía de las experiencias de aprendizaje de un programa o institución para reconocer recorridos y oportunidades.'
+        texto: 'Cartografía de las experiencias de aprendizaje de un programa o institución para reconocer recorridos y oportunidades.',
+        enlaces: [{ texto: 'Ver el mapa de experiencias', url: 'https://okaconsultores-afk.github.io/cocreacionsteam.github.io/' }]
+      },
+      {
+        titulo: 'Sensor de emociones',
+        lema: 'Para escuchar cómo se vive el aprendizaje',
+        texto: 'Herramienta para registrar y visualizar cómo se sienten los participantes a lo largo de una experiencia de aprendizaje, y usar esa lectura emocional para ajustar el diseño de cada sesión.',
+        enlaces: [{ texto: 'Abrir el sensor de emociones', url: 'https://okaconsultores-afk.github.io/cocreacionsteam.github.io/' }]
       },
       {
         titulo: 'Corrección de estilo editorial',

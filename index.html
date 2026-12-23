@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oka Consultores · Investigación, creación e innovación educativa</title>
-  <meta name="claude:search" content="Sitio web de una firma consultora en investigación y educación. Un cubo isométrico interactivo gira sobre sus ejes al pasar el cursor por sus caras y revela menús de servicios. Fondo azul noche con naranja, rojo y terracota; secciones de servicios, portafolio, reconocimientos y contacto.">
+  <meta name="claude:search" content="Sitio web de una firma consultora en investigación y educación. Un cubo isométrico interactivo gira sobre sus ejes al pasar el cursor por sus caras y revela menús de servicios; cada servicio aparece como una carta de un mazo junto al cubo. Fondo azul noche con naranja, rojo y terracota.">
   <meta name="description" content="Firma consultora en investigación, creación e innovación educativa, que conecta y desarrolla ideas.">
   <meta name="theme-color" content="#152138">
   <meta property="og:title" content="Oka Consultores">
@@ -17,44 +17,40 @@
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
-
   <header class="cabecera">
-    <a class="marca" href="#inicio" aria-label="Oka Consultores, inicio">
+    <a class="marca" href="./" aria-label="Oka Consultores, inicio">
       <img src="img/logo-oka.png" alt="Oka Consultores" width="100" height="40">
     </a>
-    <nav aria-label="Principal">
-      <ul class="menu">
-        <li><a href="#investigacion">Investigación</a></li>
-        <li><a href="#educativa">Consultoría educativa</a></li>
-        <li><a href="#tejidos">Tejidos destacados</a></li>
-        <li><a href="#huellas">Huellas y memorias</a></li>
-        <li><a href="#publicaciones">Publicaciones</a></li>
-        <li><a class="menu-cta" href="#contacto">Contacto</a></li>
-      </ul>
-    </nav>
   </header>
 
-  <main id="contenido">
-    <!-- ============ PORTADA CON CUBO ============ -->
-    <section class="portada" id="inicio" aria-labelledby="titulo-portada">
-      <div class="portada-texto">
-        <h1 id="titulo-portada" class="oculto">Oka Consultores</h1>
-        <p class="lema">Co-creación · Investigación · Diseño pedagógico instruccional</p>
+  <main class="portada" id="contenido">
+    <h1 class="oculto">Oka Consultores: investigación, creación e innovación educativa</h1>
+
+    <div class="escenario" id="escenario" data-estado="reposo">
+      <!-- Columna izquierda: menú de la cara activa -->
+      <div class="col-menu">
+        <nav class="panel" data-panel="investigacion" aria-label="Servicios de investigación" hidden>
+          <h2 class="panel-titulo">Servicios de investigación</h2>
+          <ul class="panel-lista"></ul>
+        </nav>
+        <nav class="panel" data-panel="educativa" aria-label="Servicios de consultoría educativa" hidden>
+          <h2 class="panel-titulo">Servicios de consultoría educativa</h2>
+          <ul class="panel-lista"></ul>
+        </nav>
+        <nav class="panel panel-ideas" data-panel="ideas" aria-label="Tejamos ideas, conectando lenguajes" hidden>
+          <h2 class="panel-titulo">Tejamos ideas, conectando lenguajes</h2>
+          <ul class="panel-lista"></ul>
+        </nav>
       </div>
 
-      <div class="escenario" id="escenario" data-estado="reposo">
+      <!-- Columna central: el cubo -->
+      <div class="col-cubo">
         <div class="cubo-vista">
           <div class="cubo-iso">
             <div class="cubo" id="cubo">
-              <!-- Caras con patrón (visibles en reposo) -->
-              <button class="cara cara-frente cara-patron" data-ir="investigacion"
-                      aria-label="Girar el cubo: Servicios de investigación"></button>
-              <button class="cara cara-derecha cara-patron" data-ir="educativa"
-                      aria-label="Girar el cubo: Servicios de consultoría educativa"></button>
-              <button class="cara cara-arriba cara-patron" data-ir="ideas"
-                      aria-label="Girar el cubo: Tejamos ideas, conectando lenguajes"></button>
-              <!-- Caras ocultas: se revelan al girar -->
+              <button class="cara cara-frente cara-patron" data-ir="investigacion" aria-label="Servicios de investigación"></button>
+              <button class="cara cara-derecha cara-patron" data-ir="educativa" aria-label="Servicios de consultoría educativa"></button>
+              <button class="cara cara-arriba cara-patron" data-ir="ideas" aria-label="Tejamos ideas, conectando lenguajes"></button>
               <div class="cara cara-izq cara-texto" id="cara-oculta" aria-hidden="true"></div>
               <div class="cara cara-atras cara-texto texto-educativa" aria-hidden="true">
                 <p class="cara-titulo">Servicios de consultoría educativa</p>
@@ -63,245 +59,44 @@
             </div>
           </div>
         </div>
-
-        <!-- Menús que aparecen junto al cubo -->
-        <div class="panel panel-investigacion" id="panel-investigacion" data-panel="investigacion" hidden>
-          <h2 class="panel-titulo">Servicios de investigación</h2>
-          <ul>
-            <li><a href="#s-ic">Consultoría en I+C</a></li>
-            <li><a href="#s-social">Consultoría en investigación social</a></li>
-            <li><a href="#s-educativa">Consultoría en investigación educativa</a></li>
-            <li><a href="#s-sensor">Sensor de satisfactores</a></li>
-            <li><a href="#s-talleres">Diseñador de talleres de co-creación lúdica</a></li>
-          </ul>
-        </div>
-        <div class="panel panel-educativa" id="panel-educativa" data-panel="educativa" hidden>
-          <h2 class="panel-titulo">Servicios de consultoría educativa</h2>
-          <ul>
-            <li><a href="#s-instruccional">Diseño instruccional</a></li>
-            <li><a href="#s-pedagogico">Diseño pedagógico</a></li>
-            <li><a href="#s-experiencias">Diseño de experiencias de aprendizaje</a></li>
-            <li><a href="#s-contenidos">Diseño y desarrollo de contenidos educativos</a></li>
-            <li><a href="#s-mapa">Mapa de experiencias</a></li>
-          </ul>
-        </div>
-        <div class="panel panel-ideas" id="panel-ideas" data-panel="ideas" hidden>
-          <h2 class="panel-titulo">Tejamos ideas, conectando lenguajes</h2>
-          <ul>
-            <li><a href="#tejidos">Tejidos destacados</a></li>
-            <li><a href="#huellas">Huellas y memorias</a></li>
-            <li><a href="#publicaciones">Publicaciones</a></li>
-            <li><a href="#contacto">Contacto</a></li>
-          </ul>
-        </div>
       </div>
 
-      <div class="controles">
-        <div class="selector" role="group" aria-label="Caras del cubo">
-          <button type="button" class="chip chip-investigacion" data-ir="investigacion" aria-pressed="false" aria-controls="panel-investigacion">Investigación</button>
-          <button type="button" class="chip chip-educativa" data-ir="educativa" aria-pressed="false" aria-controls="panel-educativa">Consultoría educativa</button>
-          <button type="button" class="chip chip-ideas" data-ir="ideas" aria-pressed="false" aria-controls="panel-ideas">Tejamos ideas</button>
+      <!-- Columna derecha: el mazo de cartas -->
+      <div class="col-mazo">
+        <div class="mazo-zona" id="mazo-zona" hidden>
+          <div class="mazo" id="mazo" role="region" aria-roledescription="mazo de cartas" aria-live="polite"></div>
+          <div class="mazo-controles">
+            <button type="button" class="mazo-boton" id="mazo-ant" aria-label="Carta anterior">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="mazo-contador" id="mazo-contador"></span>
+            <button type="button" class="mazo-boton" id="mazo-sig" aria-label="Carta siguiente">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
         </div>
       </div>
-      <a class="bajar" href="#investigacion" aria-label="Ir a los servicios">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </section>
+    </div>
 
-    <!-- ============ SERVICIOS DE INVESTIGACIÓN ============ -->
-    <section class="seccion acento-naranja" id="investigacion" aria-labelledby="t-investigacion">
-      <div class="seccion-cabeza">
-        <img class="seccion-icono" src="img/cara-izquierda.svg" alt="" width="64" height="64">
-        <div>
-          <p class="antetitulo">Para descubrir creando</p>
-          <h2 id="t-investigacion">Servicios de investigación</h2>
-        </div>
-      </div>
-      <div class="tarjetas">
-        <article class="tarjeta" id="s-ic">
-          <h3>Consultoría en I+C</h3>
-          <p>Formulación y desarrollo de procesos de investigación-creación desde y a través del diseño, las artes y las ciencias sociales.</p>
-        </article>
-        <article class="tarjeta" id="s-social">
-          <h3>Consultoría en investigación social</h3>
-          <p>Acompañamiento en la formulación, el trabajo de campo y el análisis de proyectos de investigación con comunidades y organizaciones.</p>
-        </article>
-        <article class="tarjeta" id="s-educativa">
-          <h3>Consultoría en investigación educativa</h3>
-          <p>Para proyectar ideas con estrategia: acompañamiento en procesos académicos y de investigación.</p>
-        </article>
-        <article class="tarjeta" id="s-sensor">
-          <h3>Sensor de satisfactores</h3>
-          <p>Herramienta para identificar y valorar los satisfactores de las necesidades humanas en grupos y comunidades.</p>
-        </article>
-        <article class="tarjeta" id="s-talleres">
-          <h3>Diseñador de talleres de co-creación lúdica</h3>
-          <p>Para enseñar jugando: diseño de actividades y talleres lúdicos que activan la creación colectiva.</p>
-          <a class="enlace" href="https://growthwithin.info/dev/oka/yurupari/V3.3.3/" target="_blank" rel="noopener">Diseña un taller</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- ============ CONSULTORÍA EDUCATIVA ============ -->
-    <section class="seccion acento-terracota" id="educativa" aria-labelledby="t-educativa">
-      <div class="seccion-cabeza">
-        <img class="seccion-icono" src="img/cara-derecha.svg" alt="" width="64" height="64">
-        <div>
-          <p class="antetitulo">Para descubrir nuevas formas de enseñar</p>
-          <h2 id="t-educativa">Servicios de consultoría educativa</h2>
-        </div>
-      </div>
-      <div class="tarjetas">
-        <article class="tarjeta" id="s-instruccional">
-          <h3>Diseño instruccional</h3>
-          <p>Diseño instruccional participativo: co-diseño de cursos, rutas y videojuegos educativos para crear ambientes lúdicos de aprendizaje.</p>
-        </article>
-        <article class="tarjeta" id="s-pedagogico">
-          <h3>Diseño pedagógico</h3>
-          <p>Construcción de modelos, enfoques y estrategias pedagógicas coherentes con cada contexto educativo.</p>
-        </article>
-        <article class="tarjeta" id="s-experiencias">
-          <h3>Diseño de experiencias de aprendizaje</h3>
-          <p>Acompañamiento en el diseño de actividades y ambientes de aprendizaje lúdico.</p>
-        </article>
-        <article class="tarjeta" id="s-contenidos">
-          <h3>Diseño y desarrollo de contenidos educativos</h3>
-          <p>Para crear contenidos con contenido: diseño y creación colectiva de contenidos para aprender enseñando.</p>
-        </article>
-        <article class="tarjeta" id="s-mapa">
-          <h3>Mapa de experiencias</h3>
-          <p>Cartografía de las experiencias de aprendizaje de un programa o institución para reconocer recorridos y oportunidades.</p>
-        </article>
-        <article class="tarjeta" id="s-estilo">
-          <h3>Corrección de estilo editorial</h3>
-          <p>Para conectar ideas con estilo: revisión y perfeccionamiento de textos académicos, dando coherencia a las ideas y al discurso.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ============ TEJIDOS DESTACADOS ============ -->
-    <section class="seccion acento-rojo" id="tejidos" aria-labelledby="t-tejidos">
-      <div class="seccion-cabeza">
-        <img class="seccion-icono" src="img/cara-superior.svg" alt="" width="64" height="64">
-        <div>
-          <p class="antetitulo">Tejamos ideas, conectando lenguajes</p>
-          <h2 id="t-tejidos">Tejidos destacados</h2>
-        </div>
-      </div>
-      <div class="tarjetas">
-        <a class="tarjeta tarjeta-enlace" href="https://view.genial.ly/663500ba1b5cf00014a2ad52" target="_blank" rel="noopener">
-          <h3>Portafolio de experiencias</h3>
-          <p>Un recorrido por los proyectos y procesos que hemos tejido.</p>
-          <span class="enlace">Ver portafolio</span>
-        </a>
-        <a class="tarjeta tarjeta-enlace" href="https://growthwithin.info/dev/oka/yurupari/V3.3.3/" target="_blank" rel="noopener">
-          <h3>Diseña un taller</h3>
-          <p>Herramienta interactiva para planear talleres de co-creación lúdica.</p>
-          <span class="enlace">Abrir herramienta</span>
-        </a>
-        <a class="tarjeta tarjeta-enlace" href="https://view.genially.com/66be79629428e33156739c24" target="_blank" rel="noopener">
-          <h3>Caja de herramientas</h3>
-          <p>Recursos y estrategias para co-crear en el aula y en comunidad.</p>
-          <span class="enlace">Explorar</span>
-        </a>
-        <a class="tarjeta tarjeta-enlace" href="https://view.genially.com/6909ed14d260de1cdce92d22" target="_blank" rel="noopener">
-          <h3>Evalúa tus cualidades para la co-creación</h3>
-          <p>Un autodiagnóstico para reconocer tus fortalezas al crear con otros.</p>
-          <span class="enlace">Hacer la evaluación</span>
-        </a>
-        <a class="tarjeta tarjeta-enlace" href="https://view.genial.ly/65fb4e20e0377d001460410f" target="_blank" rel="noopener">
-          <h3>Brochure</h3>
-          <p>Nuestra propuesta de servicios en una sola pieza.</p>
-          <span class="enlace">Ver brochure</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- ============ HUELLAS Y MEMORIAS ============ -->
-    <section class="seccion acento-naranja" id="huellas" aria-labelledby="t-huellas">
-      <div class="seccion-cabeza solo-texto">
-        <div>
-          <p class="antetitulo">Lo que el camino nos ha dejado</p>
-          <h2 id="t-huellas">Huellas y memorias</h2>
-        </div>
-      </div>
-      <ol class="linea">
-        <li>
-          <p class="etiqueta">Distinción</p>
-          <h3>Egresados destacados, Universidad Pedagógica Nacional</h3>
-          <a class="enlace" href="https://youtu.be/qy67gUjMu7Q" target="_blank" rel="noopener">Ver video</a>
-        </li>
-        <li>
-          <p class="etiqueta">Premio</p>
-          <h3>Finalistas del Premio Nacional de Diseño para la Transformación Social</h3>
-          <a class="enlace" href="https://www.elespectador.com/actualidad/el-premio-nacional-de-diseno-para-la-transformacion-social-presenta-sus-finalistas/" target="_blank" rel="noopener">Leer nota en El Espectador</a>
-        </li>
-        <li>
-          <p class="etiqueta">Reconocimiento</p>
-          <h3>Grupo de investigación Oka InvestiCreAdora</h3>
-          <a class="enlace" href="https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000021358" target="_blank" rel="noopener">Ver en GrupLAC (Minciencias)</a>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ PUBLICACIONES ============ -->
-    <section class="seccion acento-terracota" id="publicaciones" aria-labelledby="t-publicaciones">
-      <div class="seccion-cabeza solo-texto">
-        <div>
-          <p class="antetitulo">Ideas que circulan</p>
-          <h2 id="t-publicaciones">Publicaciones</h2>
-        </div>
-      </div>
-      <p class="intro">La producción académica del grupo Oka InvestiCreAdora está registrada en GrupLAC.</p>
-      <a class="boton" href="https://scienti.minciencias.gov.co/gruplac/jsp/visualiza/visualizagr.jsp?nro=00000000021358" target="_blank" rel="noopener">Ver producción en GrupLAC</a>
-    </section>
-
-    <!-- ============ CONTACTO ============ -->
-    <section class="seccion contacto" id="contacto" aria-labelledby="t-contacto">
-      <div class="seccion-cabeza solo-texto">
-        <div>
-          <p class="antetitulo">Co-creando desde Bogotá, Colombia</p>
-          <h2 id="t-contacto">Contacto creativo</h2>
-        </div>
-      </div>
-      <div class="contacto-grid">
-        <a class="contacto-item" href="mailto:okaconsultores@gmail.com">
-          <span class="etiqueta">Correo</span>
-          <span class="dato">okaconsultores@gmail.com</span>
-        </a>
-        <a class="contacto-item" href="https://wa.me/573505928628" target="_blank" rel="noopener">
-          <span class="etiqueta">Teléfono / WhatsApp</span>
-          <span class="dato">(57) 350 592 86 28</span>
-        </a>
-      </div>
-      <ul class="redes" aria-label="Redes sociales">
-        <li><a href="https://www.facebook.com/OkaConsultores" target="_blank" rel="noopener">Facebook</a></li>
-        <li><a href="https://www.instagram.com/okaconsultores/" target="_blank" rel="noopener">Instagram</a></li>
-        <li><a href="https://www.linkedin.com/in/okaconsultor/" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://www.youtube.com/channel/UCg6WZKMpVncCYB6S5W8shnw" target="_blank" rel="noopener">YouTube</a></li>
-      </ul>
-    </section>
+    <!-- Acceso por teclado (oculto hasta recibir foco) -->
+    <div class="selector" role="group" aria-label="Caras del cubo">
+      <button type="button" class="chip" data-ir="investigacion" aria-pressed="false">Investigación</button>
+      <button type="button" class="chip" data-ir="educativa" aria-pressed="false">Consultoría educativa</button>
+      <button type="button" class="chip" data-ir="ideas" aria-pressed="false">Tejamos ideas</button>
+    </div>
   </main>
 
-  <footer class="pie">
-    <img src="img/logo-oka.png" alt="Oka Consultores" width="186" height="75">
-    <p>Oka Consultores · Bogotá, Colombia · NIT 901361754-1</p>
-  </footer>
+  <footer class="pie">Oka Consultores · Bogotá, Colombia · NIT 901361754-1</footer>
 
-  <!-- Plantillas para la cara oculta (se asignan según el giro) -->
   <template id="tpl-investigacion">
     <p class="cara-titulo">Servicios de investigación</p>
   </template>
   <template id="tpl-ideas">
     <p class="cara-titulo">Tejamos ideas, conectando lenguajes</p>
-    <ul class="cara-lista">
-      <li><a href="#tejidos" tabindex="-1">Tejidos destacados</a></li>
-      <li><a href="#huellas" tabindex="-1">Huellas y memorias</a></li>
-      <li><a href="#publicaciones" tabindex="-1">Publicaciones</a></li>
-      <li><a href="#contacto" tabindex="-1">Contacto</a></li>
-    </ul>
+    <ul class="cara-lista"></ul>
   </template>
 
+  <script src="js/contenidos.js"></script>
   <script src="js/cubo.js"></script>
 </body>
 </html>

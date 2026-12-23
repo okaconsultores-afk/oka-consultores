@@ -10,17 +10,18 @@ el cubo gira 90° sobre uno de sus ejes principales y revela el menú de esa car
 | Triángulo terracota (derecha) | eje Y (sentido contrario) → el triángulo pasa a la izquierda | Servicios de consultoría educativa + menú a la derecha |
 | Tejido rojo (arriba) | eje Z → la cara superior pasa a la derecha | "Tejamos ideas, conectando lenguajes" + menú en la cara superior |
 
-- **Ratón:** girar al pasar el cursor; el cubo vuelve a su posición al sacar el cursor del área del cubo y su menú.
-- **Pantallas táctiles:** tocar una cara; tocar fuera o la misma cara para volver.
-- **Teclado:** botones bajo el cubo (Investigación, Consultoría educativa, Tejamos ideas) y `Esc` para volver.
-- Respeta `prefers-reduced-motion` (sin animación de giro).
+- **Las caras responden siempre**, en cualquier posición: al apuntar otra cara, el cubo gira hacia ella; al dejar el cursor un momento sobre la cara actual, vuelve al reposo. También vuelve con `Esc` o con un clic en el fondo.
+- **Mazo de cartas:** cada subtítulo del menú saca su carta del mazo, a la derecha del cubo. Clic en la carta o flechas (← →) para pasar.
+- **Pantallas táctiles:** tocar una cara para girar; todo se ordena en una columna.
+- Respeta `prefers-reduced-motion`.
 
 ## Estructura
 
 ```
 index.html            Página única con todas las secciones
 css/estilos.css       Estilos (paleta y tipografía en :root)
-js/cubo.js            Lógica del cubo (estados, giros, hover, táctil, teclado)
+js/cubo.js            Lógica del cubo y del mazo de cartas
+js/contenidos.js      Textos y enlaces de cada carta (editar aquí)
 img/cara-*.svg        Caras del cubo, extraídas del logotipo y "desenrolladas" a cuadrados
 img/cubo-oka.svg      Cubo isométrico (cabecera / favicon)
 img/logo-oka.png      Logotipo original (transparente)
@@ -48,6 +49,5 @@ Para probarlo en local basta con abrir un servidor estático en la carpeta, por 
 
 ## Editar contenidos
 
-- Textos y enlaces: directamente en `index.html` (cada servicio es un `<article class="tarjeta">`).
-- Menús del cubo: los paneles `.panel` en `index.html` y las plantillas `<template id="tpl-…">` al final.
-- Tamaño del cubo: variable `--s` en `css/estilos.css`. Velocidad del giro: `--giro`.
+- Textos, subtítulos y enlaces de las cartas: `js/contenidos.js`. Los menús se generan desde ese archivo.
+- Tamaño del cubo: variable `--s` en `css/estilos.css`. Velocidad del giro: función `animarA` en `js/cubo.js`.

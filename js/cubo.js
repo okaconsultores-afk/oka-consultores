@@ -1,22 +1,27 @@
 /* ==========================================================
-   Oka Consultores · cubo interactivo
-   El cubo gira solo sobre sus ejes principales (X, Y, Z):
-   - Investigación (cara del espiral): gira sobre Y, el espiral pasa a la derecha.
-   - Consultoría educativa (cara del triángulo): gira sobre Y en sentido contrario.
-   - Tejamos ideas (cara superior): gira sobre Z, la cara superior pasa a la derecha.
+   Oka Consultores · cubo interactivo y mazo de cartas
+   - El cubo gira solo sobre sus ejes principales (X, Y, Z).
+   - Las caras con patrón responden siempre, en cualquier posición:
+       · otra cara  → gira hacia esa cara
+       · la misma cara (al dejar el cursor un momento) → vuelve al reposo
+   - Cada subtítulo del menú saca una carta del mazo, a la derecha del cubo.
    ========================================================== */
 (function () {
   'use strict';
 
+  const DATOS = window.OKA_CONTENIDOS || {};
   const escenario = document.getElementById('escenario');
   const cubo = document.getElementById('cubo');
   const caraOculta = document.getElementById('cara-oculta');
+  const zonaMazo = document.getElementById('mazo-zona');
+  const mazo = document.getElementById('mazo');
+  const contador = document.getElementById('mazo-contador');
   if (!escenario || !cubo) return;
 
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const conHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const espera = (ms) => new Promise((r) => setTimeout(r, reducido.matches ? 0 : ms));
 
-  // Giro de cada estado (eje y ángulo) y orientación del texto en la cara que aparece
+  /* ======================= GIRO DEL CUBO ======================= */
   const ESTADOS = {
     reposo:        { eje: null, angulo: 0 },
     investigacion: { eje: 'Y', angulo: 90,  plantilla: 'tpl-investigacion', clase: 'texto-investigacion', texto: 'none' },
@@ -24,26 +29,28 @@
     ideas:         { eje: 'Z', angulo: 90,  plantilla: 'tpl-ideas', clase: 'texto-ideas', texto: 'rotate(180deg)' }
   };
 
-  let estado = 'reposo';          // estado al que va (o en el que está) el cubo
-  let eje = null;                 // eje actual del giro
-  let angulo = 0;                 // ángulo actual en grados
-  let animacion = 0;              // id de requestAnimationFrame
-  let temporizadorEntrada = 0;
-  let temporizadorSalida = 0;
+  let estado = 'reposo';
+  let eje = null;
+  let angulo = 0;
+  let escala = 1;
+  let animacion = 0;
   let interactuo = false;
-  let ultimoPuntero = 'mouse';
-  document.addEventListener('pointerdown', (e) => { ultimoPuntero = e.pointerType; }, true);
+  let finGiro = { x: -999, y: -999 };      // dónde estaba el cursor al terminar un giro
+  let raton = { x: -999, y: -999 };
 
-  const ocupado = () => animacion !== 0;
-  const pintar = () => { cubo.style.transform = eje && angulo ? `rotate${eje}(${angulo}deg)` : 'none'; };
-  // Aceleración y frenado suaves, sin tirones
-  const suavizar = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const girando = () => animacion !== 0;
+  const pintar = () => {
+    const giro = eje && angulo ? ` rotate${eje}(${angulo.toFixed(3)}deg)` : '';
+    cubo.style.transform = escala !== 1 ? `scale3d(${escala},${escala},${escala})${giro}` : (giro.trim() || 'none');
+  };
+  // Aceleración y frenado suaves (seno): el giro se ve de principio a fin
+  const suavizar = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 
-  /* Mueve el cubo hasta (ejeDestino, anguloDestino). Si hay que cambiar de eje,
-     primero vuelve a cero por el eje actual y luego gira por el nuevo,
-     en un solo movimiento continuo (sin detenerse en el reposo). */
+  /* Lleva el cubo a (ejeDestino, anguloDestino) en un solo movimiento continuo.
+     Si cambia de eje, pasa por el reposo sin detenerse. */
   function animarA(ejeDestino, anguloDestino, alCruzarReposo) {
     cancelAnimationFrame(animacion);
+    animacion = 0;
     const tramos = [];
     if (eje && angulo !== 0 && eje !== ejeDestino) {
       tramos.push({ eje, desde: angulo, hasta: 0 });
@@ -56,7 +63,8 @@
     const total = tramos.reduce((a, t) => a + Math.abs(t.hasta - t.desde), 0);
     if (!total) { if (alCruzarReposo) alCruzarReposo(); return Promise.resolve(); }
 
-    const duracion = reducido.matches ? 0 : 320 + total * 4.6;   // 90° ≈ 0,73 s · 180° ≈ 1,15 s
+    const duracion = reducido.matches ? 0 : 700 + total * 10;   // 90° ≈ 1,6 s · 180° ≈ 2,5 s
+    const hundir = Math.min(0.08, total / 2400);                // el cubo "se aleja" un poco al girar
     return new Promise((resolver) => {
       const inicio = performance.now();
       let cruzado = false;
@@ -73,14 +81,16 @@
           }
           recorrido -= largo;
         }
+        escala = 1 - hundir * Math.sin(Math.PI * t);
         pintar();
-        if (t < 1) { animacion = requestAnimationFrame(paso); }
-        else {
-          animacion = 0;
-          if (!angulo) eje = null;
-          if (!cruzado && alCruzarReposo && !eje) alCruzarReposo();
-          resolver();
-        }
+        if (t < 1) { animacion = requestAnimationFrame(paso); return; }
+        animacion = 0;
+        escala = 1;
+        if (!angulo) eje = null;
+        pintar();
+        if (!cruzado && alCruzarReposo && !eje) alCruzarReposo();
+        finGiro = { ...raton };
+        resolver();
       };
       animacion = requestAnimationFrame(paso);
     });
@@ -89,20 +99,23 @@
   function prepararCaraOculta(nombre) {
     const cfg = ESTADOS[nombre];
     if (!cfg.plantilla) return;
-    const tpl = document.getElementById(cfg.plantilla);
     caraOculta.className = 'cara cara-izq cara-texto ' + cfg.clase;
     caraOculta.innerHTML = '';
     const contenido = document.createElement('div');
     contenido.className = 'cara-contenido';
     contenido.style.transform = cfg.texto;
-    contenido.appendChild(tpl.content.cloneNode(true));
+    contenido.appendChild(document.getElementById(cfg.plantilla).content.cloneNode(true));
+    const lista = contenido.querySelector('.cara-lista');
+    if (lista && DATOS[nombre]) {
+      lista.innerHTML = DATOS[nombre].cartas
+        .map((c, i) => `<li><button type="button" data-carta="${i}" tabindex="-1">${c.titulo}</button></li>`).join('');
+    }
     caraOculta.appendChild(contenido);
   }
 
   function mostrarPanel(nombre) {
     document.querySelectorAll('.panel').forEach((p) => {
-      const activo = p.dataset.panel === nombre;
-      if (activo) {
+      if (p.dataset.panel === nombre) {
         p.hidden = false;
         requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('visible')));
       } else {
@@ -110,100 +123,242 @@
         p.hidden = true;
       }
     });
-    document.querySelectorAll('.chip').forEach((c) => {
-      c.setAttribute('aria-pressed', String(c.dataset.ir === nombre));
-    });
-    // Los enlaces de la cara superior solo son navegables cuando está visible
-    caraOculta.querySelectorAll('a').forEach((a) => { a.tabIndex = nombre === 'ideas' ? 0 : -1; });
+    document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.ir === nombre)));
+    caraOculta.querySelectorAll('button').forEach((b) => { b.tabIndex = nombre === 'ideas' ? 0 : -1; });
     caraOculta.setAttribute('aria-hidden', String(nombre !== 'ideas'));
   }
 
   async function ir(nombre) {
     const cfg = ESTADOS[nombre];
-    if (!cfg) return;
+    if (!cfg || nombre === estado) return;
     if (nombre !== 'reposo') interactuo = true;
-    if (nombre === estado) return;
     estado = nombre;
     mostrarPanel(null);
+    recogerMazo();
     escenario.dataset.estado = 'girando';
-    // La cara oculta cambia de contenido justo cuando pasa por el reposo (no se ve)
     await animarA(cfg.eje, cfg.angulo, () => prepararCaraOculta(nombre));
-    if (estado !== nombre) return;   // otro giro tomó el relevo
+    if (estado !== nombre) return;            // otro giro tomó el relevo
     escenario.dataset.estado = nombre;
-    if (nombre !== 'reposo') mostrarPanel(nombre);
+    if (nombre !== 'reposo') {
+      mostrarPanel(nombre);
+      repartirMazo(nombre);
+    }
   }
 
-  /* ---------- Ratón: girar al ubicar el cursor sobre una cara ---------- */
+  /* ---------- Interacción con las caras (siempre activas) ---------- */
+  let caraEnEspera = null;
+  let temporizador = 0;
+
+  function soltarCara() {
+    clearTimeout(temporizador);
+    if (caraEnEspera) caraEnEspera.classList.remove('cargando');
+    caraEnEspera = null;
+  }
+  const destinoDe = (cara) => (cara.dataset.ir === estado ? 'reposo' : cara.dataset.ir);
+
+  function apuntarCara(cara) {
+    if (girando() || caraEnEspera === cara) return;
+    soltarCara();
+    caraEnEspera = cara;
+    // Otra cara: respuesta rápida. La cara actual: hay que quedarse un momento para volver.
+    const ms = estado === 'reposo' ? 220 : (cara.dataset.ir === estado ? 1000 : 420);
+    cara.style.setProperty('--carga', ms + 'ms');
+    requestAnimationFrame(() => cara.classList.add('cargando'));
+    temporizador = setTimeout(() => {
+      const destino = destinoDe(cara);
+      soltarCara();
+      ir(destino);
+    }, ms);
+  }
+
+  document.addEventListener('pointermove', (e) => { raton = { x: e.clientX, y: e.clientY }; }, { passive: true });
+
   document.querySelectorAll('.cara-patron').forEach((cara) => {
-    cara.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse' || estado !== 'reposo') return;
-      clearTimeout(temporizadorEntrada);
-      temporizadorEntrada = setTimeout(() => ir(cara.dataset.ir), 140);
+    cara.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || girando()) return;
+      // Tras un giro, espera a que el cursor se mueva de verdad antes de volver a girar
+      if (Math.hypot(e.clientX - finGiro.x, e.clientY - finGiro.y) < 6) return;
+      finGiro = { x: -999, y: -999 };
+      apuntarCara(cara);
     });
-    cara.addEventListener('pointerleave', () => clearTimeout(temporizadorEntrada));
-    // Toque o clic (y teclado): mismo giro
+    cara.addEventListener('pointerleave', () => { if (caraEnEspera === cara) soltarCara(); });
     cara.addEventListener('click', () => {
-      clearTimeout(temporizadorEntrada);
-      if (estado === 'reposo') ir(cara.dataset.ir);
-      else if (ultimoPuntero !== 'mouse') ir('reposo');
+      const destino = destinoDe(cara);
+      soltarCara();
+      ir(destino);
     });
   });
 
-  // Al sacar el cursor del escenario (cubo + menú), el cubo vuelve a su posición
-  escenario.addEventListener('pointerleave', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    clearTimeout(temporizadorEntrada);
-    clearTimeout(temporizadorSalida);
-    temporizadorSalida = setTimeout(() => ir('reposo'), 650);
-  });
-  escenario.addEventListener('pointerenter', () => clearTimeout(temporizadorSalida));
-
-  // En pantallas táctiles, tocar fuera del escenario lo devuelve al reposo
-  document.addEventListener('click', (e) => {
-    if (estado === 'reposo') return;
-    if (e.target.closest('.escenario, .controles')) return;
-    ir('reposo');
-  });
-
-  /* ---------- Botones bajo el cubo ---------- */
-  document.querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      clearTimeout(temporizadorSalida);
-      ir(estado === chip.dataset.ir ? 'reposo' : chip.dataset.ir);
-    });
-  });
-
-  /* ---------- Teclado ---------- */
+  // Volver al reposo: tecla Esc o clic en el fondo vacío
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && estado !== 'reposo') ir('reposo');
+    if (!zonaMazo.hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input, textarea')) {
+      e.preventDefault();
+      pasar(e.key === 'ArrowRight' ? 1 : -1);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (estado === 'reposo') return;
+    if (e.target.closest('.cubo, .panel, .mazo-zona, .selector, a, button')) return;
+    ir('reposo');
+  });
+  document.querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => ir(estado === chip.dataset.ir ? 'reposo' : chip.dataset.ir));
   });
 
-  // Al elegir un enlace del menú, el cubo vuelve a su posición
+  /* ======================= MENÚS ======================= */
+  document.querySelectorAll('.panel').forEach((panel) => {
+    const datos = DATOS[panel.dataset.panel];
+    if (!datos) return;
+    panel.querySelector('.panel-lista').innerHTML = datos.cartas
+      .map((c, i) => `<li><button type="button" data-carta="${i}">${c.titulo}</button></li>`).join('');
+  });
   escenario.addEventListener('click', (e) => {
-    if (e.target.closest('.panel a, .cara-lista a')) setTimeout(() => ir('reposo'), 300);
+    const boton = e.target.closest('[data-carta]');
+    if (!boton || estado === 'reposo') return;
+    mostrarCarta(Number(boton.dataset.carta));
   });
 
-  /* ---------- Invitación sutil: un pequeño amago de giro, sin textos ---------- */
-  async function amago() {
-    if (interactuo || reducido.matches || estado !== 'reposo' || ocupado()) return;
-    await animarA('Y', 14);
+  /* ======================= MAZO DE CARTAS ======================= */
+  let mazoDe = null;      // categoría del mazo
+  let orden = [];         // índices de carta; orden[0] es la carta de arriba
+  let destapada = false;  // la carta de arriba está boca arriba
+  let ocupadoMazo = false;
+
+  const giroDe = (i) => (((i * 37) % 9) - 4) * 0.7;   // leve desorden de un mazo real
+
+  function htmlCarta(c, i, total, datos) {
+    const enlaces = (c.enlaces || [])
+      .map((l) => `<li><a href="${l.url}" target="_blank" rel="noopener">${l.texto}</a></li>`).join('');
+    const datosContacto = (c.datos || [])
+      .map((d) => `<a href="${d.url}" target="_blank" rel="noopener"><small>${d.etiqueta}</small><span>${d.texto}</span></a>`).join('');
+    return `
+      <div class="carta-cara">
+        <div class="carta-esquina"><img src="${datos.dorso}" alt="">${i + 1} / ${total}</div>
+        <p class="carta-lema">${c.lema || ''}</p>
+        <h3>${c.titulo}</h3>
+        ${c.texto ? `<p>${c.texto}</p>` : ''}
+        ${datosContacto ? `<div class="carta-datos">${datosContacto}</div>` : ''}
+        ${enlaces ? `<ul class="carta-enlaces${c.enlacesEnLinea ? ' en-linea' : ''}">${enlaces}</ul>` : ''}
+        <div class="carta-esquina abajo"><img src="${datos.dorso}" alt=""></div>
+      </div>
+      <div class="carta-dorso" style="background-image:url('${datos.dorso}')"></div>`;
+  }
+
+  function colocar() {
+    const n = orden.length;
+    orden.forEach((i, p) => {
+      const el = mazo.children[i];
+      const arriba = p === 0 && destapada;
+      const dx = p * 3, dy = p * -3;
+      el.style.zIndex = String(n - p);
+      el.style.transform = `translate(${dx}px, ${dy}px) rotate(${arriba ? 0 : giroDe(i)}deg) rotateY(${arriba ? 0 : 180}deg)`;
+      el.classList.toggle('boca-abajo', !arriba);
+      el.setAttribute('aria-hidden', String(!arriba));
+      el.querySelectorAll('a').forEach((a) => { a.tabIndex = arriba ? 0 : -1; });
+    });
+    const arriba = destapada ? orden[0] : -1;
+    contador.textContent = destapada ? `${orden[0] + 1} / ${n}` : `${n} cartas`;
+    document.querySelectorAll('[data-carta]').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.carta) === arriba && !!b.closest(`[data-panel="${mazoDe}"], #cara-oculta`))));
+    zonaMazo.classList.toggle('con-carta', destapada);
+  }
+
+  async function repartirMazo(nombre) {
+    const datos = DATOS[nombre];
+    if (!datos) return;
+    mazoDe = nombre;
+    mazo.dataset.mazo = nombre;
+    const total = datos.cartas.length;
+    mazo.innerHTML = datos.cartas.map((c, i) =>
+      `<article class="carta boca-abajo" data-i="${i}" aria-label="${c.titulo}">${htmlCarta(c, i, total, datos)}</article>`).join('');
+    orden = datos.cartas.map((_, i) => i);
+    destapada = false;
+    zonaMazo.hidden = false;
+    zonaMazo.classList.remove('saliendo');
+    // Reparto: las cartas llegan una a una
+    [...mazo.children].forEach((el, i) => {
+      el.style.transition = 'none';
+      el.style.transform = `translate(calc(var(--carta-w) * .9), 60px) rotate(${14 + i * 4}deg) rotateY(180deg)`;
+    });
+    mazo.offsetWidth;   // aplica el estado inicial
+    const n = orden.length;
+    [...mazo.children].forEach((el, i) => {
+      el.style.transition = '';
+      el.style.transitionDelay = reducido.matches ? '0ms' : `${(n - 1 - i) * 70}ms`;
+    });
+    colocar();
+    await espera(n * 70 + 700);
+    [...mazo.children].forEach((el) => { el.style.transitionDelay = ''; });
+  }
+
+  function recogerMazo() {
+    if (zonaMazo.hidden) return;
+    const actual = mazoDe;
+    [...mazo.children].forEach((el, i) => {
+      el.style.transitionDelay = `${i * 30}ms`;
+      el.style.transform = `translate(-40px, 60px) rotate(-8deg) rotateY(180deg)`;
+    });
+    zonaMazo.classList.remove('con-carta');
+    zonaMazo.classList.add('saliendo');
+    setTimeout(() => {
+      if (mazoDe === actual && estado !== actual) { zonaMazo.hidden = true; mazo.innerHTML = ''; mazoDe = null; }
+    }, reducido.matches ? 0 : 520);
+  }
+
+  // Saca la carta i del mazo y la pone boca arriba encima
+  async function mostrarCarta(i) {
+    if (!orden.length || ocupadoMazo || estado !== mazoDe) return;
+    if (destapada && orden[0] === i) {
+      const el = mazo.children[i];
+      el.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
+      return;
+    }
+    ocupadoMazo = true;
+    const el = mazo.children[i];
+    const anterior = destapada ? orden[0] : -1;
+    if (!(orden[0] === i && !destapada)) {
+      // 1. La carta sale del mazo hacia un lado
+      el.classList.add('robando');
+      el.style.zIndex = '99';
+      el.style.transform = `translate(calc(var(--carta-w) * .62), -18px) rotate(9deg) rotateY(180deg)`;
+      await espera(430);
+      el.classList.remove('robando');
+    }
+    // 2. Pasa arriba del mazo y se voltea; la anterior vuelve boca abajo al fondo
+    orden = orden.filter((x) => x !== i && x !== anterior);
+    orden.unshift(i);
+    if (anterior >= 0) orden.push(anterior);
+    destapada = true;
+    colocar();
+    await espera(650);
+    ocupadoMazo = false;
+  }
+
+  function pasar(paso) {
+    if (!orden.length) return;
+    if (!destapada) { mostrarCarta(orden[0]); return; }
+    const n = orden.length;
+    const actual = orden[0];
+    mostrarCarta((actual + paso + n) % n);
+  }
+
+  mazo.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    const carta = e.target.closest('.carta');
+    if (!carta) return;
+    if (!destapada) mostrarCarta(orden[0]);
+    else pasar(1);
+  });
+  document.getElementById('mazo-sig').addEventListener('click', () => pasar(1));
+  document.getElementById('mazo-ant').addEventListener('click', () => pasar(-1));
+
+  /* ---------- Invitación sutil: un pequeño amago de giro ---------- */
+  setTimeout(async () => {
+    if (interactuo || reducido.matches || estado !== 'reposo' || girando()) return;
+    await animarA('Y', 16);
     if (estado === 'reposo' && !interactuo) await animarA(null, 0);
-  }
-  setTimeout(amago, 1800);
+  }, 1500);
 
-  /* ---------- Menú superior: resaltar la sección visible ---------- */
-  const enlaces = Array.from(document.querySelectorAll('.menu a'));
-  if ('IntersectionObserver' in window) {
-    const obs = new IntersectionObserver((entradas) => {
-      entradas.forEach((en) => {
-        if (!en.isIntersecting) return;
-        enlaces.forEach((a) => a.classList.toggle('activo', a.getAttribute('href') === '#' + en.target.id));
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('main section[id]').forEach((s) => obs.observe(s));
-  }
-
-  // Exponer para pruebas
-  window.okaCubo = { ir, get estado() { return estado; } };
-  void conHover;
+  // Para pruebas
+  window.okaCubo = { ir, mostrarCarta, pasar, get estado() { return estado; }, get orden() { return orden.slice(); } };
 })();

@@ -72,7 +72,7 @@ window.OKA_CONTENIDOS = {
         titulo: 'Sensor de emociones',
         lema: 'Para escuchar cómo se vive el aprendizaje',
         texto: 'Herramienta para registrar y visualizar cómo se sienten los participantes a lo largo de una experiencia de aprendizaje, y usar esa lectura emocional para ajustar el diseño de cada sesión.',
-        enlaces: [{ texto: 'Abrir el sensor de emociones', url: 'https://okaconsultores-afk.github.io/cocreacionsteam.github.io/' }]
+        enlaces: [{ texto: 'Abrir el sensor de emociones', url: 'https://okaconsultores-afk.github.io/pulso-experiencia/#/' }]
       },
       {
         titulo: 'Corrección de estilo editorial',

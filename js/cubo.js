@@ -192,6 +192,7 @@
 
   // Volver al reposo: tecla Esc o clic en el fondo vacío
   document.addEventListener('keydown', (e) => {
+    if (!mesa.hidden) { if (e.key === 'Escape') { if (!reproductor.hidden) cerrarVideo(); else cerrarMesa(); } return; }
     if (e.key === 'Escape' && estado !== 'reposo') ir('reposo');
     if (!zonaMazo.hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input, textarea')) {
       e.preventDefault();
@@ -199,8 +200,8 @@
     }
   });
   document.addEventListener('click', (e) => {
-    if (estado === 'reposo') return;
-    if (e.target.closest('.cubo, .panel, .mazo-zona, .selector, a, button')) return;
+    if (estado === 'reposo' || !mesa.hidden) return;
+    if (e.target.closest('.cubo, .panel, .mazo-zona, .selector, .mesa, a, button')) return;
     ir('reposo');
   });
   document.querySelectorAll('.chip').forEach((chip) => {
@@ -230,7 +231,9 @@
 
   function htmlCarta(c, i, total, datos) {
     const enlaces = (c.enlaces || [])
-      .map((l) => `<li><a href="${l.url}" target="_blank" rel="noopener">${l.texto}</a></li>`).join('');
+      .map((l) => (l.accion
+        ? `<li><button type="button" class="carta-accion" data-accion="${l.accion}">${l.texto}</button></li>`
+        : `<li><a href="${l.url}" target="_blank" rel="noopener">${l.texto}</a></li>`)).join('');
     const datosContacto = (c.datos || [])
       .map((d) => `<a href="${d.url}" target="_blank" rel="noopener"><small>${d.etiqueta}</small><span>${d.texto}</span></a>`).join('');
     return `
@@ -254,7 +257,7 @@
       el.style.transform = `translate(${dx}px, ${dy}px) rotate(${arriba ? 0 : giroDe(i)}deg) rotateY(${arriba ? 0 : 180}deg)`;
       el.classList.toggle('boca-abajo', !arriba);
       el.setAttribute('aria-hidden', String(!arriba));
-      el.querySelectorAll('a').forEach((a) => { a.tabIndex = arriba ? 0 : -1; });
+      el.querySelectorAll('a, button').forEach((a) => { a.tabIndex = arriba ? 0 : -1; });
     });
     const arriba = destapada ? orden[0] : -1;
     contador.textContent = destapada ? `${orden[0] + 1} / ${n}` : `${n} cartas`;
@@ -343,6 +346,8 @@
 
   mazo.addEventListener('click', (e) => {
     if (e.target.closest('a')) return;
+    const accion = e.target.closest('[data-accion]');
+    if (accion) { if (accion.dataset.accion === 'portafolio') abrirMesa(accion); return; }
     const carta = e.target.closest('.carta');
     if (!carta) return;
     if (!destapada) mostrarCarta(orden[0]);
@@ -350,6 +355,76 @@
   });
   document.getElementById('mazo-sig').addEventListener('click', () => pasar(1));
   document.getElementById('mazo-ant').addEventListener('click', () => pasar(-1));
+
+  /* ======================= MESA DEL PORTAFOLIO ======================= */
+  const PORTA = window.OKA_PORTAFOLIO || { videos: [], clientes: [] };
+  const mesa = document.getElementById('mesa');
+  const abanico = document.getElementById('abanico');
+  const reproductor = document.getElementById('reproductor');
+  const video = document.getElementById('reproductor-video');
+  let disparador = null;
+
+  abanico.innerHTML = PORTA.videos.map((v, i) => `
+    <button type="button" class="carta-video" data-video="${i}" style="--i:${i}">
+      <span class="carta-video-imagen formato-${v.formato}"><img src="${v.poster}" alt="" loading="lazy"><span class="carta-video-play" aria-hidden="true"></span></span>
+      <span class="carta-video-titulo">${v.titulo}</span>
+    </button>`).join('');
+  document.getElementById('fichas').innerHTML = PORTA.clientes.map((c) => `
+    <li class="ficha" title="${c.nombre}"><img src="${c.logo}" alt="${c.nombre}" loading="lazy"></li>`).join('');
+
+  function colocarAbanico(abierto) {
+    const cartas = [...abanico.children];
+    const n = cartas.length;
+    cartas.forEach((el, i) => {
+      const k = i - (n - 1) / 2;
+      el.style.setProperty('--giro', abierto ? `${k * 7}deg` : '0deg');
+      el.style.setProperty('--x', abierto ? `${k * 80}%` : '0%');
+      el.style.setProperty('--y', abierto ? `${Math.abs(k) * k * 0 + Math.abs(k) * Math.abs(k) * 6}px` : '40px');
+      el.style.transitionDelay = abierto && !reducido.matches ? `${i * 70}ms` : '0ms';
+    });
+  }
+
+  function abrirMesa(origen) {
+    disparador = origen || null;
+    mesa.hidden = false;
+    document.body.classList.add('con-mesa');
+    colocarAbanico(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => { mesa.classList.add('abierta'); colocarAbanico(true); }));
+    setTimeout(() => document.getElementById('mesa-cerrar').focus(), 50);
+  }
+  function cerrarMesa() {
+    cerrarVideo();
+    mesa.classList.remove('abierta');
+    colocarAbanico(false);
+    setTimeout(() => { mesa.hidden = true; document.body.classList.remove('con-mesa'); if (disparador) disparador.focus(); }, reducido.matches ? 0 : 450);
+  }
+  function abrirVideo(i) {
+    const v = PORTA.videos[i];
+    if (!v) return;
+    video.src = v.archivo;
+    video.poster = v.poster;
+    video.dataset.formato = v.formato;
+    document.getElementById('reproductor-titulo').textContent = v.titulo;
+    abanico.classList.add('oculto-abanico');
+    reproductor.hidden = false;
+    requestAnimationFrame(() => reproductor.classList.add('visible'));
+    video.play().catch(() => {});
+  }
+  function cerrarVideo() {
+    if (reproductor.hidden) return;
+    video.pause();
+    reproductor.classList.remove('visible');
+    reproductor.hidden = true;
+    video.removeAttribute('src'); video.load();
+    abanico.classList.remove('oculto-abanico');
+  }
+  abanico.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-video]');
+    if (c) abrirVideo(Number(c.dataset.video));
+  });
+  document.getElementById('mesa-cerrar').addEventListener('click', cerrarMesa);
+  document.getElementById('reproductor-volver').addEventListener('click', cerrarVideo);
+  mesa.addEventListener('click', (e) => { if (e.target === mesa) cerrarMesa(); });
 
   /* ---------- Invitación sutil: un pequeño amago de giro ---------- */
   setTimeout(async () => {
@@ -359,5 +434,5 @@
   }, 1500);
 
   // Para pruebas
-  window.okaCubo = { ir, mostrarCarta, pasar, get estado() { return estado; }, get orden() { return orden.slice(); } };
+  window.okaCubo = { abrirMesa, abrirVideo, ir, mostrarCarta, pasar, get estado() { return estado; }, get orden() { return orden.slice(); } };
 })();

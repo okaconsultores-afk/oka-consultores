@@ -21,7 +21,10 @@ el cubo gira 90° sobre uno de sus ejes principales y revela el menú de esa car
 index.html            Página única con todas las secciones
 css/estilos.css       Estilos (paleta y tipografía en :root)
 js/cubo.js            Lógica del cubo y del mazo de cartas
-js/contenidos.js      Textos y enlaces de cada carta (editar aquí)
+js/contenidos.js      Textos y enlaces de cada carta, videos y clientes del portafolio (editar aquí)
+media/videos/         Videos del portafolio (optimizados a 480p)
+media/posters/        Imagen de portada de cada video
+media/clientes/       Logos de clientes (fichas)
 img/cara-*.svg        Caras del cubo, extraídas del logotipo y "desenrolladas" a cuadrados
 img/cubo-oka.svg      Cubo isométrico (cabecera / favicon)
 img/logo-oka.png      Logotipo original (transparente)

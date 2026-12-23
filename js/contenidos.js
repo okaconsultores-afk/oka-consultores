@@ -90,10 +90,8 @@ window.OKA_CONTENIDOS = {
         titulo: 'Tejidos destacados',
         lema: 'Proyectos y herramientas',
         enlaces: [
-          { texto: 'Portafolio de experiencias', url: 'https://view.genial.ly/663500ba1b5cf00014a2ad52' },
-          { texto: 'Diseña un taller', url: 'https://growthwithin.info/dev/oka/yurupari/V3.3.3/' },
+          { texto: 'Portafolio de experiencias', accion: 'portafolio' },
           { texto: 'Caja de herramientas', url: 'https://view.genially.com/66be79629428e33156739c24' },
-          { texto: 'Evalúa tus cualidades para la co-creación', url: 'https://view.genially.com/6909ed14d260de1cdce92d22' },
           { texto: 'Brochure', url: 'https://view.genial.ly/65fb4e20e0377d001460410f' }
         ]
       },
@@ -129,4 +127,25 @@ window.OKA_CONTENIDOS = {
       }
     ]
   }
+};
+
+/* Portafolio de experiencias: videos (cartas) y clientes (fichas) */
+window.OKA_PORTAFOLIO = {
+  videos: [
+    { titulo: 'Diseño participativo de experiencias transmedia para la restitución de la memoria colectiva', archivo: 'media/videos/memoria-transmedia.mp4', poster: 'media/posters/memoria-transmedia.jpg', formato: 'horizontal' },
+    { titulo: 'Modelo pedagógico de co-creación lúdica', archivo: 'media/videos/modelo-co-creacion-ludica.mp4', poster: 'media/posters/modelo-co-creacion-ludica.jpg', formato: 'horizontal' },
+    { titulo: 'Simulador del comportamiento en el espacio urbano', archivo: 'media/videos/simulador-espacio-urbano.mp4', poster: 'media/posters/simulador-espacio-urbano.jpg', formato: 'horizontal' },
+    { titulo: 'Material didáctico «Chuspa»', archivo: 'media/videos/chuspa.mp4', poster: 'media/posters/chuspa.jpg', formato: 'vertical' },
+    { titulo: 'Multimedia sobre veedurías ciudadanas', archivo: 'media/videos/veedurias-ciudadanas.mp4', poster: 'media/posters/veedurias-ciudadanas.jpg', formato: 'horizontal' },
+    { titulo: 'Diseño participativo de serious games', archivo: 'media/videos/diseno-participativo.mp4', poster: 'media/posters/diseno-participativo.jpg', formato: 'cuadrado' }
+  ],
+  clientes: [
+    { nombre: 'Profamilia', logo: 'media/clientes/profamilia.png' },
+    { nombre: 'Procuraduría General de la Nación', logo: 'media/clientes/procuraduria.png' },
+    { nombre: 'Universidad de Santander (UDES)', logo: 'media/clientes/udes.png' },
+    { nombre: 'Universidad de La Salle', logo: 'media/clientes/u-la-salle.png' },
+    { nombre: 'Universidad Nacional de Colombia, sede Manizales', logo: 'media/clientes/unal-manizales.png' },
+    { nombre: 'Ministerio de Ciencia, Tecnología e Innovación', logo: 'media/clientes/minciencias.png' },
+    { nombre: 'Universidad de Caldas', logo: 'media/clientes/u-caldas.png' }
+  ]
 };

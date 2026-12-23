@@ -86,6 +86,33 @@
     </div>
   </main>
 
+  <!-- Mesa del portafolio: cartas de video en abanico y fichas de clientes -->
+  <div class="mesa" id="mesa" role="dialog" aria-modal="true" aria-labelledby="mesa-titulo" hidden>
+    <div class="mesa-tablero">
+      <header class="mesa-cabeza">
+        <div>
+          <p class="mesa-lema">Tejidos destacados</p>
+          <h2 id="mesa-titulo">Portafolio de experiencias</h2>
+        </div>
+        <button type="button" class="mesa-cerrar" id="mesa-cerrar" aria-label="Cerrar el portafolio">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="abanico" id="abanico"></div>
+      <div class="reproductor" id="reproductor" hidden>
+        <div class="reproductor-carta">
+          <video id="reproductor-video" controls playsinline preload="metadata"></video>
+          <p class="reproductor-titulo" id="reproductor-titulo"></p>
+        </div>
+        <button type="button" class="reproductor-volver" id="reproductor-volver">Volver a las cartas</button>
+      </div>
+      <section class="fichas" aria-labelledby="fichas-titulo">
+        <h3 id="fichas-titulo">Con quienes hemos tejido</h3>
+        <ul class="fichas-lista" id="fichas"></ul>
+      </section>
+    </div>
+  </div>
+
   <footer class="pie">Oka Consultores · Bogotá, Colombia · NIT 901361754-1</footer>
 
   <template id="tpl-investigacion">

@@ -39,6 +39,7 @@ img { max-width: 100%; display: block; }
 h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.12; margin: 0; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--naranja); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Cabecera: solo el logotipo ---------- */
@@ -188,6 +189,78 @@ button { font: inherit; color: inherit; }
 .mazo-boton { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--azul-3); background: transparent; cursor: pointer; display: grid; place-items: center; transition: border-color .2s, color .2s; }
 .mazo-boton:hover { border-color: var(--crema-2); color: var(--naranja); }
 .mazo-contador { min-width: 3.5em; text-align: center; color: var(--crema-2); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.carta-accion { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font: 600 .88rem/1.3 var(--fuente); color: var(--acento-oscuro); }
+.carta-accion::after { content: " ✦"; }
+.carta-accion:hover { text-decoration: underline; }
+
+/* ---------- Mesa del portafolio ---------- */
+body.con-mesa { overflow: hidden; }
+.mesa {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: rgba(10, 16, 30, .82);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .45s ease;
+  padding: clamp(.8rem, 3vw, 2rem);
+  overflow-y: auto;
+}
+.mesa.abierta { opacity: 1; }
+.mesa-tablero { width: min(1180px, 100%); display: grid; gap: clamp(1rem, 3vh, 2rem); }
+.mesa-cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.mesa-lema { margin: 0 0 .2rem; color: var(--rojo-claro); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.mesa h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.mesa-cerrar { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--azul-3); background: transparent; cursor: pointer; display: grid; place-items: center; flex: none; }
+.mesa-cerrar:hover { border-color: var(--crema-2); color: var(--rojo-claro); }
+
+/* Abanico: una mano de cartas */
+.abanico { position: relative; height: clamp(300px, 44vh, 400px); display: flex; justify-content: center; align-items: flex-end; transition: opacity .35s; }
+.abanico.oculto-abanico { opacity: 0; pointer-events: none; height: 0; overflow: hidden; }
+.carta-video {
+  position: absolute; bottom: 10px; left: 50%;
+  width: clamp(150px, 15vw, 205px); aspect-ratio: 5 / 7;
+  margin-left: calc(clamp(150px, 15vw, 205px) / -2);
+  background: #fff; border: 7px solid var(--rojo); border-radius: 14px;
+  padding: 0; cursor: pointer; overflow: hidden;
+  display: flex; flex-direction: column; text-align: left; color: var(--tinta);
+  box-shadow: 0 14px 28px rgba(0,0,0,.4);
+  transform-origin: 50% 120%;
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--giro, 0));
+  transition: transform .8s cubic-bezier(.3, .7, .2, 1), box-shadow .3s;
+}
+.carta-video:hover, .carta-video:focus-visible { transform: translate(var(--x, 0), calc(var(--y, 0px) - 28px)) rotate(calc(var(--giro, 0deg) * .5)); z-index: 10; box-shadow: 0 22px 36px rgba(0,0,0,.5); transition-delay: 0ms !important; }
+.carta-video-imagen { position: relative; display: block; flex: 1 1 auto; min-height: 0; background: var(--azul); }
+.carta-video-imagen img { width: 100%; height: 100%; object-fit: cover; }
+.carta-video-play { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.carta-video-play::after { content: ""; position: absolute; left: 18px; top: 14px; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--rojo); }
+.carta-video-titulo { display: block; padding: .6rem .7rem .7rem; font: 600 .86rem/1.25 var(--fuente-titulos); }
+
+/* Reproductor: la carta elegida en grande */
+.reproductor { display: grid; justify-items: center; gap: .9rem; opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .45s ease, transform .45s ease; }
+.reproductor.visible { opacity: 1; transform: none; }
+.reproductor-carta { background: #fff; border: 8px solid var(--rojo); border-radius: 18px; overflow: hidden; width: min(900px, 100%); box-shadow: 0 20px 40px rgba(0,0,0,.45); }
+.reproductor video { display: block; width: 100%; max-height: 62vh; background: #000; }
+.reproductor video[data-formato="vertical"], .reproductor video[data-formato="cuadrado"] { width: auto; max-width: 100%; margin: 0 auto; }
+.reproductor-titulo { margin: 0; padding: .8rem 1rem; color: var(--tinta); font: 600 1.05rem/1.3 var(--fuente-titulos); }
+.reproductor-volver { background: transparent; border: 1.5px solid var(--azul-3); border-radius: 999px; padding: .6rem 1.1rem; cursor: pointer; font-weight: 600; }
+.reproductor-volver:hover { border-color: var(--crema-2); }
+
+/* Fichas: los clientes como fichas de juego */
+.fichas h3 { font-size: 1.05rem; color: var(--crema-2); font-weight: 600; margin-bottom: .9rem; text-align: center; }
+.fichas-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.6rem, 1.6vw, 1.2rem); }
+.ficha {
+  width: clamp(78px, 8vw, 104px); aspect-ratio: 1; border-radius: 50%;
+  background: #fff; display: grid; place-items: center; padding: clamp(12px, 1.3vw, 16px);
+  box-shadow: 0 0 0 4px var(--azul), 0 0 0 6px rgba(255,255,255,.22), 0 8px 16px rgba(0,0,0,.35);
+  transition: transform .3s ease;
+}
+.ficha:hover { transform: translateY(-4px) rotate(-4deg); }
+.ficha img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+@media (max-width: 700px) {
+  .abanico { height: auto; flex-wrap: wrap; gap: .8rem; justify-content: center; }
+  .carta-video { position: static; margin: 0; transform: none !important; width: calc(50% - .4rem); }
+}
 
 /* ---------- Teclado ---------- */
 .selector:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

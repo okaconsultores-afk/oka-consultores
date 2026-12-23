@@ -131,21 +131,32 @@ window.OKA_CONTENIDOS = {
 
 /* Portafolio de experiencias: videos (cartas) y clientes (fichas) */
 window.OKA_PORTAFOLIO = {
+  // relacion: 'para' (encargo de un cliente) o 'alianza' (trabajo conjunto, investigación)
   videos: [
-    { titulo: 'Diseño participativo de experiencias transmedia para la restitución de la memoria colectiva', archivo: 'media/videos/memoria-transmedia.mp4', poster: 'media/posters/memoria-transmedia.jpg', formato: 'horizontal' },
-    { titulo: 'Modelo pedagógico de co-creación lúdica', archivo: 'media/videos/modelo-co-creacion-ludica.mp4', poster: 'media/posters/modelo-co-creacion-ludica.jpg', formato: 'horizontal' },
-    { titulo: 'Simulador del comportamiento en el espacio urbano', archivo: 'media/videos/simulador-espacio-urbano.mp4', poster: 'media/posters/simulador-espacio-urbano.jpg', formato: 'horizontal' },
-    { titulo: 'Material didáctico «Chuspa»', archivo: 'media/videos/chuspa.mp4', poster: 'media/posters/chuspa.jpg', formato: 'vertical' },
-    { titulo: 'Multimedia sobre veedurías ciudadanas', archivo: 'media/videos/veedurias-ciudadanas.mp4', poster: 'media/posters/veedurias-ciudadanas.jpg', formato: 'horizontal' },
-    { titulo: 'Diseño participativo de serious games', archivo: 'media/videos/diseno-participativo.mp4', poster: 'media/posters/diseno-participativo.jpg', formato: 'cuadrado' }
+    { titulo: 'Diseño participativo de experiencias transmedia para la restitución de la memoria colectiva', tipo: 'Experiencia transmedia', relacion: 'alianza', clientes: ['udes'],
+      archivo: 'media/videos/memoria-transmedia.mp4', poster: 'media/posters/memoria-transmedia.jpg', formato: 'horizontal' },
+    { titulo: 'Modelo pedagógico de co-creación lúdica', tipo: 'Modelo pedagógico', relacion: 'para', clientes: ['profamilia'],
+      archivo: 'media/videos/modelo-co-creacion-ludica.mp4', poster: 'media/posters/modelo-co-creacion-ludica.jpg', formato: 'horizontal' },
+    { titulo: 'Simulador del comportamiento en el espacio urbano', tipo: 'Resultado de investigación', relacion: 'alianza', clientes: ['unal-manizales'],
+      archivo: 'media/videos/simulador-espacio-urbano.mp4', poster: 'media/posters/simulador-espacio-urbano.jpg', formato: 'horizontal' },
+    { titulo: 'Ecosistema transmedia «Chuspa»', tipo: 'Resultado de investigación', relacion: 'alianza', clientes: ['minciencias', 'u-caldas'],
+      archivo: 'media/videos/chuspa.mp4', poster: 'media/posters/chuspa.jpg', formato: 'vertical' },
+    { titulo: 'Multimedia sobre veedurías ciudadanas', tipo: 'Multimedia educativa', relacion: 'para', clientes: ['procuraduria'],
+      archivo: 'media/videos/veedurias-ciudadanas.mp4', poster: 'media/posters/veedurias-ciudadanas.jpg', formato: 'horizontal' },
+    { titulo: 'Diseño participativo de serious games', tipo: 'Serious game', relacion: 'para', clientes: ['u-la-salle'],
+      archivo: 'media/videos/diseno-participativo.mp4', poster: 'media/posters/diseno-participativo.jpg', formato: 'cuadrado' },
+    { titulo: 'Recursos educativos digitales interactivos', tipo: 'Objetos virtuales de aprendizaje', relacion: 'para', clientes: ['uninorte'],
+      archivo: 'media/videos/uninorte.mp4', poster: 'media/posters/uninorte.jpg', formato: 'horizontal' }
   ],
+  // logo: archivo original, sin intervenir. fondo: 'oscuro' para logos blancos.
   clientes: [
-    { nombre: 'Profamilia', logo: 'media/clientes/profamilia.png' },
-    { nombre: 'Procuraduría General de la Nación', logo: 'media/clientes/procuraduria.png' },
-    { nombre: 'Universidad de Santander (UDES)', logo: 'media/clientes/udes.png' },
-    { nombre: 'Universidad de La Salle', logo: 'media/clientes/u-la-salle.png' },
-    { nombre: 'Universidad Nacional de Colombia, sede Manizales', logo: 'media/clientes/unal-manizales.png' },
-    { nombre: 'Ministerio de Ciencia, Tecnología e Innovación', logo: 'media/clientes/minciencias.png' },
-    { nombre: 'Universidad de Caldas', logo: 'media/clientes/u-caldas.png' }
+    { id: 'profamilia', nombre: 'Profamilia', logo: 'media/clientes/profamilia.png' },
+    { id: 'procuraduria', nombre: 'Procuraduría General de la Nación', logo: 'media/clientes/procuraduria.png' },
+    { id: 'udes', nombre: 'Universidad de Santander (UDES)', logo: 'media/clientes/udes.png' },
+    { id: 'u-la-salle', nombre: 'Universidad de La Salle', logo: 'media/clientes/u-la-salle.png', fondo: 'oscuro' },
+    { id: 'unal-manizales', nombre: 'Universidad Nacional de Colombia, sede Manizales', logo: 'media/clientes/unal-manizales.png' },
+    { id: 'minciencias', nombre: 'Ministerio de Ciencia, Tecnología e Innovación (Minciencias)', logo: 'media/clientes/minciencias.png' },
+    { id: 'u-caldas', nombre: 'Universidad de Caldas', logo: 'media/clientes/u-caldas.png' },
+    { id: 'uninorte', nombre: 'Universidad del Norte', corto: 'Universidad del Norte', logo: null }
   ]
 };

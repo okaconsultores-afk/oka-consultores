@@ -364,22 +364,62 @@
   const video = document.getElementById('reproductor-video');
   let disparador = null;
 
+  const CLI = Object.fromEntries(PORTA.clientes.map((c) => [c.id, c]));
+  const nombres = (ids) => ids.map((id) => CLI[id] ? CLI[id].nombre : id).join(' y ');
+  const relacionTexto = (v) => (v.relacion === 'alianza' ? 'En alianza con' : 'Para');
+  const logoMini = (id) => {
+    const c = CLI[id];
+    if (!c) return '';
+    return c.logo
+      ? `<span class="logo-mini${c.fondo === 'oscuro' ? ' oscuro' : ''}"><img src="${c.logo}" alt="${c.nombre}" loading="lazy"></span>`
+      : `<span class="logo-mini texto">${c.corto || c.nombre}</span>`;
+  };
+
   abanico.innerHTML = PORTA.videos.map((v, i) => `
-    <button type="button" class="carta-video" data-video="${i}" style="--i:${i}">
+    <button type="button" class="carta-video" data-video="${i}" data-clientes="${v.clientes.join(' ')}" style="--i:${i}"
+      aria-label="${v.titulo}. ${v.tipo}. ${relacionTexto(v)} ${nombres(v.clientes)}">
       <span class="carta-video-imagen formato-${v.formato}"><img src="${v.poster}" alt="" loading="lazy"><span class="carta-video-play" aria-hidden="true"></span></span>
-      <span class="carta-video-titulo">${v.titulo}</span>
+      <span class="carta-video-cuerpo" aria-hidden="true">
+        <span class="carta-video-tipo">${v.tipo}</span>
+        <span class="carta-video-titulo">${v.titulo}</span>
+        <span class="carta-video-pie"><span class="carta-video-rel">${relacionTexto(v)}</span><span class="carta-video-logos">${v.clientes.map(logoMini).join('')}</span></span>
+      </span>
     </button>`).join('');
   document.getElementById('fichas').innerHTML = PORTA.clientes.map((c) => `
-    <li class="ficha" title="${c.nombre}"><img src="${c.logo}" alt="${c.nombre}" loading="lazy"></li>`).join('');
+    <li><button type="button" class="ficha${c.fondo === 'oscuro' ? ' oscuro' : ''}${c.logo ? '' : ' sin-logo'}" data-cliente="${c.id}" aria-pressed="false" title="${c.nombre}">
+      ${c.logo ? `<img src="${c.logo}" alt="${c.nombre}" loading="lazy">` : `<span>${c.corto || c.nombre}</span>`}
+    </button></li>`).join('');
+  const fichasPista = document.getElementById('fichas-pista');
+  const pistaBase = fichasPista.textContent;
+
+  function filtrar(id) {
+    const activo = id && abanico.dataset.filtro !== id ? id : '';
+    abanico.dataset.filtro = activo;
+    [...abanico.children].forEach((el) => {
+      const toca = activo && el.dataset.clientes.split(' ').includes(activo);
+      el.classList.toggle('destacada', !!toca);
+      el.classList.toggle('atenuada', !!activo && !toca);
+    });
+    document.querySelectorAll('.ficha').forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.cliente === activo)));
+    if (!activo) { fichasPista.textContent = pistaBase; return; }
+    const obras = PORTA.videos.filter((v) => v.clientes.includes(activo));
+    fichasPista.textContent = `${CLI[activo].nombre}: ${obras.map((v) => `${v.titulo}, ${v.relacion === 'alianza' ? 'en alianza' : 'por encargo'}`).join(' · ')}`;
+  }
+  document.getElementById('fichas').addEventListener('click', (e) => {
+    const f = e.target.closest('[data-cliente]');
+    if (!f) return;
+    cerrarVideo();
+    filtrar(f.dataset.cliente);
+  });
 
   function colocarAbanico(abierto) {
     const cartas = [...abanico.children];
     const n = cartas.length;
     cartas.forEach((el, i) => {
       const k = i - (n - 1) / 2;
-      el.style.setProperty('--giro', abierto ? `${k * 7}deg` : '0deg');
-      el.style.setProperty('--x', abierto ? `${k * 80}%` : '0%');
-      el.style.setProperty('--y', abierto ? `${Math.abs(k) * k * 0 + Math.abs(k) * Math.abs(k) * 6}px` : '40px');
+      el.style.setProperty('--giro', abierto ? `${k * 3.2}deg` : '0deg');
+      el.style.setProperty('--x', abierto ? `${k * 96}%` : '0%');
+      el.style.setProperty('--y', abierto ? `${k * k * 4}px` : '40px');
       el.style.transitionDelay = abierto && !reducido.matches ? `${i * 70}ms` : '0ms';
     });
   }
@@ -394,6 +434,7 @@
   }
   function cerrarMesa() {
     cerrarVideo();
+    filtrar('');
     mesa.classList.remove('abierta');
     colocarAbanico(false);
     setTimeout(() => { mesa.hidden = true; document.body.classList.remove('con-mesa'); if (disparador) disparador.focus(); }, reducido.matches ? 0 : 450);
@@ -405,6 +446,8 @@
     video.poster = v.poster;
     video.dataset.formato = v.formato;
     document.getElementById('reproductor-titulo').textContent = v.titulo;
+    document.getElementById('reproductor-tipo').textContent = v.tipo;
+    document.getElementById('reproductor-rel').innerHTML = `<span>${relacionTexto(v)}</span>${v.clientes.filter((id) => CLI[id] && CLI[id].logo).map(logoMini).join('')}<span class="reproductor-nombres">${nombres(v.clientes)}</span>`;
     abanico.classList.add('oculto-abanico');
     reproductor.hidden = false;
     requestAnimationFrame(() => reproductor.classList.add('visible'));

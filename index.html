@@ -102,13 +102,18 @@
       <div class="reproductor" id="reproductor" hidden>
         <div class="reproductor-carta">
           <video id="reproductor-video" controls playsinline preload="metadata"></video>
-          <p class="reproductor-titulo" id="reproductor-titulo"></p>
+          <div class="reproductor-info">
+            <p class="reproductor-tipo" id="reproductor-tipo"></p>
+            <p class="reproductor-titulo" id="reproductor-titulo"></p>
+            <p class="reproductor-rel" id="reproductor-rel"></p>
+          </div>
         </div>
         <button type="button" class="reproductor-volver" id="reproductor-volver">Volver a las cartas</button>
       </div>
       <section class="fichas" aria-labelledby="fichas-titulo">
         <h3 id="fichas-titulo">Con quienes hemos tejido</h3>
         <ul class="fichas-lista" id="fichas"></ul>
+        <p class="fichas-pista" id="fichas-pista" aria-live="polite">Toca una ficha para ver qué tejimos con cada organización.</p>
       </section>
     </div>
   </div>

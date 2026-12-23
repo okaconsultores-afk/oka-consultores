@@ -112,7 +112,8 @@ button { font: inherit; color: inherit; }
 }
 .panel-lista button::after { content: "\00a0•"; color: var(--acento); }
 .panel-lista button:hover, .panel-lista button:focus-visible { color: var(--acento); }
-.panel-lista button[aria-current="true"] { color: var(--acento); font-weight: 600; }
+.panel-lista button.con-enlace { color: var(--acento); }
+.panel-lista button[aria-current="true"] { color: var(--crema); font-weight: 600; text-decoration: underline; text-decoration-color: var(--acento); text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
 /* Consultoría educativa: menú a la derecha y mazo a la izquierda */
 .escenario[data-lado="invertido"] .col-menu { grid-column: 3; grid-row: 1; justify-content: flex-start; }

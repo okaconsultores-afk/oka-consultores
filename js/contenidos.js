@@ -63,6 +63,11 @@ window.OKA_CONTENIDOS = {
         texto: 'Diseño y creación colectiva de contenidos para aprender enseñando.'
       },
       {
+        titulo: 'Corrección de estilo editorial',
+        lema: 'Para conectar ideas con estilo',
+        texto: 'Revisión y perfeccionamiento de textos académicos, dando coherencia a las ideas y al discurso.'
+      },
+      {
         titulo: 'Mapa de experiencias',
         lema: 'Para ver el recorrido completo',
         texto: 'Cartografía de las experiencias de aprendizaje de un programa o institución para reconocer recorridos y oportunidades.',
@@ -73,11 +78,6 @@ window.OKA_CONTENIDOS = {
         lema: 'Para escuchar cómo se vive el aprendizaje',
         texto: 'Herramienta para registrar y visualizar cómo se sienten los participantes a lo largo de una experiencia de aprendizaje, y usar esa lectura emocional para ajustar el diseño de cada sesión.',
         enlaces: [{ texto: 'Abrir el sensor de emociones', url: 'https://okaconsultores-afk.github.io/pulso-experiencia/#/' }]
-      },
-      {
-        titulo: 'Corrección de estilo editorial',
-        lema: 'Para conectar ideas con estilo',
-        texto: 'Revisión y perfeccionamiento de textos académicos, dando coherencia a las ideas y al discurso.'
       }
     ]
   },

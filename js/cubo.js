@@ -212,7 +212,7 @@
     const datos = DATOS[panel.dataset.panel];
     if (!datos) return;
     panel.querySelector('.panel-lista').innerHTML = datos.cartas
-      .map((c, i) => `<li><button type="button" data-carta="${i}">${c.titulo}</button></li>`).join('');
+      .map((c, i) => `<li><button type="button" data-carta="${i}"${c.enlaces || c.datos ? ' class="con-enlace" title="Incluye enlaces"' : ''}>${c.titulo}</button></li>`).join('');
   });
   escenario.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-carta]');

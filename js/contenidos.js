@@ -157,6 +157,6 @@ window.OKA_PORTAFOLIO = {
     { id: 'unal-manizales', nombre: 'Universidad Nacional de Colombia, sede Manizales', logo: 'media/clientes/unal-manizales.png' },
     { id: 'minciencias', nombre: 'Ministerio de Ciencia, Tecnología e Innovación (Minciencias)', logo: 'media/clientes/minciencias.png' },
     { id: 'u-caldas', nombre: 'Universidad de Caldas', logo: 'media/clientes/u-caldas.png' },
-    { id: 'uninorte', nombre: 'Universidad del Norte', corto: 'Universidad del Norte', logo: null }
+    { id: 'uninorte', nombre: 'Universidad del Norte', logo: 'media/clientes/uninorte.webp' }
   ]
 };

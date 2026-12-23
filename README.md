@@ -23,7 +23,7 @@ css/estilos.css       Estilos (paleta y tipografía en :root)
 js/cubo.js            Lógica del cubo (estados, giros, hover, táctil, teclado)
 img/cara-*.svg        Caras del cubo, extraídas del logotipo y "desenrolladas" a cuadrados
 img/cubo-oka.svg      Cubo isométrico (cabecera / favicon)
-img/logo-oka.svg      Logotipo completo con "CONSULTORES"
+img/logo-oka.png      Logotipo original (transparente)
 ```
 
 ### Paleta

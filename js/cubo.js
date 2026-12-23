@@ -16,37 +16,75 @@
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
   const conHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-  // Giro de cada estado y orientación del texto en la cara que aparece
+  // Giro de cada estado (eje y ángulo) y orientación del texto en la cara que aparece
   const ESTADOS = {
-    reposo:        { giro: 'none' },
-    investigacion: { giro: 'rotateY(90deg)',  plantilla: 'tpl-investigacion', clase: 'texto-investigacion', texto: 'none' },
-    educativa:     { giro: 'rotateY(-90deg)' },
-    ideas:         { giro: 'rotateZ(90deg)',  plantilla: 'tpl-ideas', clase: 'texto-ideas', texto: 'rotate(180deg)' }
+    reposo:        { eje: null, angulo: 0 },
+    investigacion: { eje: 'Y', angulo: 90,  plantilla: 'tpl-investigacion', clase: 'texto-investigacion', texto: 'none' },
+    educativa:     { eje: 'Y', angulo: -90 },
+    ideas:         { eje: 'Z', angulo: 90,  plantilla: 'tpl-ideas', clase: 'texto-ideas', texto: 'rotate(180deg)' }
   };
 
-  let estado = 'reposo';
-  let ocupado = false;
-  let pendiente = null;
+  let estado = 'reposo';          // estado al que va (o en el que está) el cubo
+  let eje = null;                 // eje actual del giro
+  let angulo = 0;                 // ángulo actual en grados
+  let animacion = 0;              // id de requestAnimationFrame
   let temporizadorEntrada = 0;
   let temporizadorSalida = 0;
   let interactuo = false;
   let ultimoPuntero = 'mouse';
   document.addEventListener('pointerdown', (e) => { ultimoPuntero = e.pointerType; }, true);
 
-  const esperarGiro = () => new Promise((resolver) => {
-    const duracion = reducido.matches ? 0 : parseFloat(getComputedStyle(cubo).transitionDuration) * 1000;
-    if (!duracion) { resolver(); return; }
-    let hecho = false;
-    const fin = (e) => {
-      if (e && e.target !== cubo) return;
-      if (hecho) return;
-      hecho = true;
-      cubo.removeEventListener('transitionend', fin);
-      resolver();
-    };
-    cubo.addEventListener('transitionend', fin);
-    setTimeout(fin, duracion + 120);
-  });
+  const ocupado = () => animacion !== 0;
+  const pintar = () => { cubo.style.transform = eje && angulo ? `rotate${eje}(${angulo}deg)` : 'none'; };
+  // Aceleración y frenado suaves, sin tirones
+  const suavizar = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  /* Mueve el cubo hasta (ejeDestino, anguloDestino). Si hay que cambiar de eje,
+     primero vuelve a cero por el eje actual y luego gira por el nuevo,
+     en un solo movimiento continuo (sin detenerse en el reposo). */
+  function animarA(ejeDestino, anguloDestino, alCruzarReposo) {
+    cancelAnimationFrame(animacion);
+    const tramos = [];
+    if (eje && angulo !== 0 && eje !== ejeDestino) {
+      tramos.push({ eje, desde: angulo, hasta: 0 });
+      if (ejeDestino && anguloDestino) tramos.push({ eje: ejeDestino, desde: 0, hasta: anguloDestino, cruce: true });
+    } else if (ejeDestino) {
+      tramos.push({ eje: ejeDestino, desde: eje === ejeDestino ? angulo : 0, hasta: anguloDestino, cruce: !eje || angulo === 0 });
+    } else if (eje) {
+      tramos.push({ eje, desde: angulo, hasta: 0 });
+    }
+    const total = tramos.reduce((a, t) => a + Math.abs(t.hasta - t.desde), 0);
+    if (!total) { if (alCruzarReposo) alCruzarReposo(); return Promise.resolve(); }
+
+    const duracion = reducido.matches ? 0 : 320 + total * 4.6;   // 90° ≈ 0,73 s · 180° ≈ 1,15 s
+    return new Promise((resolver) => {
+      const inicio = performance.now();
+      let cruzado = false;
+      const paso = (ahora) => {
+        const t = duracion ? Math.min(1, (ahora - inicio) / duracion) : 1;
+        let recorrido = suavizar(t) * total;
+        for (const tramo of tramos) {
+          const largo = Math.abs(tramo.hasta - tramo.desde);
+          if (recorrido <= largo || tramo === tramos[tramos.length - 1]) {
+            if (tramo.cruce && !cruzado) { cruzado = true; if (alCruzarReposo) alCruzarReposo(); }
+            eje = tramo.eje;
+            angulo = tramo.desde + Math.sign(tramo.hasta - tramo.desde) * Math.min(recorrido, largo);
+            break;
+          }
+          recorrido -= largo;
+        }
+        pintar();
+        if (t < 1) { animacion = requestAnimationFrame(paso); }
+        else {
+          animacion = 0;
+          if (!angulo) eje = null;
+          if (!cruzado && alCruzarReposo && !eje) alCruzarReposo();
+          resolver();
+        }
+      };
+      animacion = requestAnimationFrame(paso);
+    });
+  }
 
   function prepararCaraOculta(nombre) {
     const cfg = ESTADOS[nombre];
@@ -80,47 +118,25 @@
     caraOculta.setAttribute('aria-hidden', String(nombre !== 'ideas'));
   }
 
-  async function girarA(nombre) {
-    escenario.dataset.estado = nombre === 'reposo' ? 'girando' : nombre;
-    cubo.style.transform = ESTADOS[nombre].giro;
-    await esperarGiro();
-    escenario.dataset.estado = nombre;
-  }
-
   async function ir(nombre) {
-    if (!ESTADOS[nombre]) return;
-    interactuo = true;
-    if (ocupado) { pendiente = nombre; return; }
+    const cfg = ESTADOS[nombre];
+    if (!cfg) return;
+    if (nombre !== 'reposo') interactuo = true;
     if (nombre === estado) return;
-    ocupado = true;
-
-    // Para pasar de una cara a otra se vuelve primero al reposo: así cada giro es sobre un solo eje
-    if (estado !== 'reposo') {
-      mostrarPanel(null);
-      await girarA('reposo');
-      estado = 'reposo';
-    }
-    if (nombre !== 'reposo') {
-      prepararCaraOculta(nombre);
-      await girarA(nombre);
-      estado = nombre;
-      mostrarPanel(nombre);
-    } else {
-      mostrarPanel(null);
-    }
-
-    ocupado = false;
-    if (pendiente && pendiente !== estado) {
-      const siguiente = pendiente; pendiente = null; ir(siguiente);
-    } else {
-      pendiente = null;
-    }
+    estado = nombre;
+    mostrarPanel(null);
+    escenario.dataset.estado = 'girando';
+    // La cara oculta cambia de contenido justo cuando pasa por el reposo (no se ve)
+    await animarA(cfg.eje, cfg.angulo, () => prepararCaraOculta(nombre));
+    if (estado !== nombre) return;   // otro giro tomó el relevo
+    escenario.dataset.estado = nombre;
+    if (nombre !== 'reposo') mostrarPanel(nombre);
   }
 
   /* ---------- Ratón: girar al ubicar el cursor sobre una cara ---------- */
   document.querySelectorAll('.cara-patron').forEach((cara) => {
     cara.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse' || estado !== 'reposo' || ocupado) return;
+      if (e.pointerType !== 'mouse' || estado !== 'reposo') return;
       clearTimeout(temporizadorEntrada);
       temporizadorEntrada = setTimeout(() => ir(cara.dataset.ir), 140);
     });
@@ -129,7 +145,7 @@
     cara.addEventListener('click', () => {
       clearTimeout(temporizadorEntrada);
       if (estado === 'reposo') ir(cara.dataset.ir);
-      else if (ultimoPuntero !== 'mouse' && !ocupado) ir('reposo');
+      else if (ultimoPuntero !== 'mouse') ir('reposo');
     });
   });
 
@@ -167,17 +183,13 @@
     if (e.target.closest('.panel a, .cara-lista a')) setTimeout(() => ir('reposo'), 300);
   });
 
-  /* ---------- Pista inicial: un pequeño amago de giro ---------- */
-  function amago() {
-    if (interactuo || reducido.matches || estado !== 'reposo' || ocupado) return;
-    cubo.style.transition = 'transform 700ms cubic-bezier(.45,.05,.35,1)';
-    cubo.style.transform = 'rotateY(16deg)';
-    setTimeout(() => {
-      if (estado === 'reposo' && !ocupado) cubo.style.transform = 'none';
-      setTimeout(() => { cubo.style.transition = ''; }, 720);
-    }, 720);
+  /* ---------- Invitación sutil: un pequeño amago de giro, sin textos ---------- */
+  async function amago() {
+    if (interactuo || reducido.matches || estado !== 'reposo' || ocupado()) return;
+    await animarA('Y', 14);
+    if (estado === 'reposo' && !interactuo) await animarA(null, 0);
   }
-  setTimeout(amago, 2200);
+  setTimeout(amago, 1800);
 
   /* ---------- Menú superior: resaltar la sección visible ---------- */
   const enlaces = Array.from(document.querySelectorAll('.menu a'));

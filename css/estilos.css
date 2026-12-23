@@ -19,7 +19,7 @@
 
   --ancho: 1180px;
   --radio: 14px;
-  --s: clamp(150px, min(30vw, 30vh), 340px);   /* lado del cubo */
+  --s: clamp(170px, min(36vw, 41vh), 440px);   /* lado del cubo */
   --giro: 900ms;
   --curva: cubic-bezier(.65, .02, .23, 1);
 }
@@ -55,7 +55,8 @@ h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.15; margin: 0; }
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255,255,255,.06);
 }
-.marca { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+.marca { display: flex; align-items: center; text-decoration: none; }
+.marca img { height: 40px; width: auto; }
 .marca span { font: 700 1.35rem/1 var(--fuente-titulos); letter-spacing: .01em; }
 .marca small { font-weight: 400; color: var(--rojo-claro); letter-spacing: .14em; font-size: .78rem; text-transform: uppercase; margin-left: .15rem; }
 .menu { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
@@ -92,14 +93,14 @@ h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.15; margin: 0; }
   font-size: clamp(1.3rem, 2.4vw, 1.85rem); font-weight: 600; max-width: 34ch; margin: 0 auto; text-wrap: balance;
 }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.lema { margin: .5rem auto 0; color: var(--rojo-claro); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+.lema { margin: .2rem auto 0; color: var(--rojo-claro); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
 
 /* ---------- Escenario y cubo ---------- */
 .escenario {
   position: relative;
   width: min(100%, var(--ancho));
   display: grid; place-items: center;
-  min-height: calc(var(--s) * 1.8);
+  min-height: calc(var(--s) * 1.72);
 }
 .cubo-vista {
   width: var(--s); height: var(--s);
@@ -116,7 +117,6 @@ h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.15; margin: 0; }
 .cubo {
   position: relative; width: 100%; height: 100%;
   transform-style: preserve-3d;
-  transition: transform var(--giro) var(--curva);
   will-change: transform;
 }
 .cara {
@@ -193,13 +193,8 @@ h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.15; margin: 0; }
 
 /* ---------- Controles ---------- */
 .controles { display: grid; justify-items: center; gap: .7rem; margin-top: .4rem; }
-.pista { margin: 0; color: var(--crema-2); font-size: .92rem; display: flex; align-items: center; gap: .5rem; min-height: 1.5em; transition: opacity .4s; }
-.pista::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--naranja); animation: latido 2s infinite; }
-.pista-tactil { display: none; }
-@media (hover: none) { .pista-hover { display: none; } .pista-tactil { display: inline; } }
-.escenario:not([data-estado="reposo"]) ~ .controles .pista { opacity: .35; }
-@keyframes latido { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 
+.selector:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .selector { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .chip {
   font: 600 .92rem/1 var(--fuente);
@@ -222,8 +217,8 @@ h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.15; margin: 0; }
 
 /* Portada en pantallas angostas: el menú aparece debajo del cubo */
 @media (max-width: 860px) {
+  :root { --s: clamp(160px, 56vw, 300px); }
   .escenario { min-height: 0; padding: calc(var(--s) * .36) 0 calc(var(--s) * .34); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  :root { --s: clamp(150px, 46vw, 250px); }
   .panel, .panel-ideas {
     position: static; display: block; width: min(100%, 420px);
     transform: none !important; text-align: left;
@@ -288,6 +283,7 @@ a.enlace:hover { text-decoration: underline; }
 .redes a { display: inline-block; padding: .55rem 1rem; border: 1.5px solid var(--azul-3); border-radius: 999px; text-decoration: none; font-size: .95rem; }
 .redes a:hover { border-color: var(--naranja); color: var(--naranja); }
 
+.pie img { width: 186px; height: auto; }
 .pie { display: grid; justify-items: center; gap: .6rem; padding: 3rem 1rem 2.5rem; margin-top: 3rem; border-top: 1px solid rgba(255,255,255,.06); color: var(--crema-2); font-size: .9rem; text-align: center; }
 .pie p { margin: 0; }
 
@@ -295,6 +291,6 @@ a.enlace:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   :root { --giro: 1ms; }
   html { scroll-behavior: auto; }
-  .bajar, .pista::before { animation: none; }
+  .bajar { animation: none; }
   .panel { transition: opacity .2s; }
 }

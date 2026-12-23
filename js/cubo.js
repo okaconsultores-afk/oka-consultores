@@ -139,6 +139,7 @@
     await animarA(cfg.eje, cfg.angulo, () => prepararCaraOculta(nombre));
     if (estado !== nombre) return;            // otro giro tomó el relevo
     escenario.dataset.estado = nombre;
+    escenario.dataset.lado = nombre === 'educativa' ? 'invertido' : 'normal';
     if (nombre !== 'reposo') {
       mostrarPanel(nombre);
       repartirMazo(nombre);
@@ -234,15 +235,13 @@
       .map((d) => `<a href="${d.url}" target="_blank" rel="noopener"><small>${d.etiqueta}</small><span>${d.texto}</span></a>`).join('');
     return `
       <div class="carta-cara">
-        <div class="carta-esquina"><img src="${datos.dorso}" alt="">${i + 1} / ${total}</div>
         <p class="carta-lema">${c.lema || ''}</p>
         <h3>${c.titulo}</h3>
         ${c.texto ? `<p>${c.texto}</p>` : ''}
         ${datosContacto ? `<div class="carta-datos">${datosContacto}</div>` : ''}
         ${enlaces ? `<ul class="carta-enlaces${c.enlacesEnLinea ? ' en-linea' : ''}">${enlaces}</ul>` : ''}
-        <div class="carta-esquina abajo"><img src="${datos.dorso}" alt=""></div>
       </div>
-      <div class="carta-dorso" style="background-image:url('${datos.dorso}')"></div>`;
+      <div class="carta-dorso"></div>`;
   }
 
   function colocar() {
@@ -321,7 +320,7 @@
       el.classList.add('robando');
       el.style.zIndex = '99';
       el.style.transform = `translate(calc(var(--carta-w) * .62), -18px) rotate(9deg) rotateY(180deg)`;
-      await espera(430);
+      await espera(700);
       el.classList.remove('robando');
     }
     // 2. Pasa arriba del mazo y se voltea; la anterior vuelve boca abajo al fondo
@@ -330,7 +329,7 @@
     if (anterior >= 0) orden.push(anterior);
     destapada = true;
     colocar();
-    await espera(650);
+    await espera(1050);
     ocupadoMazo = false;
   }
 

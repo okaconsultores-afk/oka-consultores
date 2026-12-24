@@ -240,6 +240,8 @@
         `<li><a href="?lang=${k}" hreflang="${k}" lang="${k}"${k === lang ? ' aria-current="true"' : ''}>${IDIOMAS[k]}</a></li>`).join('')}</ul>
     </details>`;
     const det = nav.querySelector('details');
+    // Mientras la lista está abierta, la cabecera pasa por encima del cubo
+    det.addEventListener('toggle', () => document.body.classList.toggle('idiomas-abiertos', det.open));
     nav.addEventListener('click', (e) => {
       const a = e.target.closest('a[hreflang]');
       if (!a) return;

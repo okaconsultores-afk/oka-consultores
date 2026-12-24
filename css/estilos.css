@@ -81,6 +81,8 @@ body.con-tapete .marca img { opacity: .3; filter: grayscale(1) brightness(1.9) c
 .idiomas a:hover { background: rgba(244, 236, 228, .07); }
 .idiomas a[aria-current="true"] { color: var(--naranja); font-weight: 600; }
 body.con-tapete .idiomas summary { opacity: .55; }
+/* La lista abierta queda sobre el cubo (que en pantallas compactas flota por encima de la cabecera) */
+body.idiomas-abiertos .cabecera { z-index: 120; }
 
 /* ---------- Escenario: menú · cubo · mazo ---------- */
 .portada { flex: 1; display: grid; place-items: center; padding: 1rem clamp(1rem, 3vw, 2.5rem); }

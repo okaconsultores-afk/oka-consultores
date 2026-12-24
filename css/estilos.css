@@ -107,6 +107,9 @@ body.idiomas-abiertos .cabecera { z-index: 120; }
   background: var(--azul) center / 100% 100% no-repeat;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
   outline-offset: -6px;
+  /* Bordes mellados: el contorno de la piedra no es una línea recta */
+  -webkit-mask: url(../img/piedra/borde.png) center / 100% 100% no-repeat;
+          mask: url(../img/piedra/borde.png) center / 100% 100% no-repeat;
 }
 .cara-frente  { transform: translateZ(calc(var(--s) / 2)); background-image: url(../img/piedra/roca-izquierda.webp); --luz: url(../img/piedra/luz-izquierda.webp); }
 .cara-derecha { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background-image: url(../img/piedra/roca-derecha.webp); --luz: url(../img/piedra/luz-derecha.webp); }
@@ -132,22 +135,6 @@ body.idiomas-abiertos .cabecera { z-index: 120; }
 .cara-patron.linterna .cara-luz { --radio-luz: 6%; opacity: .5; transition: --radio-luz .3s ease, opacity .3s ease; }
 /* Cara elegida: la luz recorre todo el trazo; se apaga despacio */
 .cara-patron.encendida .cara-luz { --radio-luz: 150%; opacity: .94; transition: --radio-luz var(--t-luz, 520ms) cubic-bezier(.3, .6, .25, 1), opacity calc(var(--t-luz, 520ms) * .5) ease; }
-/* Huella de un dedo que invita a tocar */
-.huella {
-  position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; pointer-events: none;
-  translate: -50% -50%; border-radius: 50%;
-  border: max(2px, calc(var(--s) * .01)) solid rgba(255, 246, 236, .95);
-  background: radial-gradient(circle, rgba(244, 236, 228, .35), rgba(244, 236, 228, 0) 70%);
-  opacity: 0; scale: 1.6;
-}
-.huella.pulsa { animation: huella 1.5s cubic-bezier(.3, .6, .3, 1) both; }
-@keyframes huella {
-  0%   { opacity: 0; scale: 1.7; }
-  22%  { opacity: .9; scale: .82; }
-  40%  { opacity: .8; scale: .9; }
-  100% { opacity: 0; scale: 2.4; }
-}
-
 .cara-texto { display: flex; flex-direction: column; justify-content: center; padding: 11%; pointer-events: none; }
 .escenario[data-estado="ideas"] .cara-texto { pointer-events: auto; }
 .cara-contenido { width: 100%; }

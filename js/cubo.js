@@ -164,6 +164,8 @@
   async function ir(nombre) {
     const cfg = ESTADOS[nombre];
     if (!cfg || nombre === estado) return;
+    cancelarInvitacion();
+    enInvitacion = false;
     if (nombre !== 'reposo') interactuo = true;
     estado = nombre;
     mostrarPanel(null);
@@ -174,6 +176,8 @@
     if (estado !== nombre) return;            // otro giro tomó el relevo
     escenario.dataset.estado = nombre;
     escenario.dataset.lado = nombre === 'educativa' ? 'invertido' : 'normal';
+    // De vuelta al inicio: tras 3 segundos el cubo vuelve a invitar
+    if (nombre === 'reposo') invitar(3000);
     if (nombre !== 'reposo') {
       if (compacto.matches) {
         // El cubo se guarda y la cara se despliega; luego se reparten las cartas sobre el tapete
@@ -225,7 +229,8 @@
   const destinoDe = (cara) => (cara.dataset.ir === estado ? 'reposo' : cara.dataset.ir);
 
   function apuntarCara(cara) {
-    if (girando() || caraEnEspera === cara) return;
+    if ((girando() && !enInvitacion) || caraEnEspera === cara) return;
+    cancelarInvitacion();
     soltarCara();
     caraEnEspera = cara;
     // Otra cara: respuesta rápida. La cara actual: hay que quedarse un momento para volver.
@@ -250,7 +255,7 @@
       // La luz sigue al cursor como una linterna sobre la piedra
       if (!cara.classList.contains('encendida')) { const [x, y] = puntoEn(cara, e); cara.style.setProperty('--lx', x + '%'); cara.style.setProperty('--ly', y + '%'); }
       cara.classList.add('linterna');
-      if (girando()) return;
+      if (girando() && !enInvitacion) return;
       // Tras un giro, espera a que el cursor se mueva de verdad antes de volver a girar
       if (Math.hypot(e.clientX - finGiro.x, e.clientY - finGiro.y) < 6) return;
       finGiro = { x: -999, y: -999 };
@@ -643,34 +648,37 @@
   document.getElementById('reproductor-volver').addEventListener('click', cerrarVideo);
   mesa.addEventListener('click', (e) => { if (e.target === mesa) cerrarMesa(); });
 
-  /* ---------- Invitación sin palabras: un dedo fantasma toca la piedra y el trazo se enciende ---------- */
+  /* ---------- Invitación sin palabras: el cubo se mece y sus trazos se encienden al azar ---------- */
   const carasPatron = [...document.querySelectorAll('.cara-patron')];
-  async function toqueFantasma(cara) {
-    const h = cara.querySelector('.huella');
-    const x = 38 + Math.random() * 24, y = 38 + Math.random() * 24;
-    h.style.left = x + '%'; h.style.top = y + '%';
-    h.classList.remove('pulsa'); h.offsetWidth; h.classList.add('pulsa');
-    await espera(260);
-    encender(cara, x, y, 900);
-    await espera(1500);
-    if (!cara.classList.contains('cargando')) apagar(cara);
-  }
-  async function invitar() {
+  let turnoInvitacion = 0;
+  let enInvitacion = false;
+  const azar = (a, b) => a + Math.random() * (b - a);
+  function cancelarInvitacion() { turnoInvitacion++; }
+  async function invitar(retardo) {
+    const yo = ++turnoInvitacion;
     if (reducido.matches) return;
-    await espera(1500);
-    if (interactuo || estado !== 'reposo') return;
-    await animarA('Y', 16);
-    if (estado === 'reposo' && !interactuo) await animarA(null, 0);
-    for (let vuelta = 0; vuelta < 3; vuelta++) {
-      for (const cara of carasPatron) {
-        await espera(900);
-        if (interactuo || estado !== 'reposo' || girando()) return;
-        await toqueFantasma(cara);
+    const vigente = () => yo === turnoInvitacion && estado === 'reposo' && mesa.hidden;
+    await new Promise((r) => setTimeout(r, retardo));
+    for (let ronda = 0; ronda < 3; ronda++) {
+      // Tres vaivenes cortos, cada uno sobre un eje distinto y en sentido al azar
+      const ejes = ['Y', 'X', 'Z'].sort(() => Math.random() - 0.5);
+      for (const ejeMov of ejes) {
+        if (!vigente()) return;
+        const cara = carasPatron[Math.floor(Math.random() * carasPatron.length)];
+        encender(cara, azar(25, 75), azar(25, 75), 750);
+        apagar(cara, 1700);
+        enInvitacion = true;
+        await animarA(ejeMov, (Math.random() < 0.5 ? -1 : 1) * azar(9, 15));
+        if (!vigente()) { enInvitacion = false; return; }
+        await animarA(null, 0);
+        enInvitacion = false;
+        if (!vigente()) return;
+        await espera(azar(450, 900));
       }
-      await espera(5200);
+      await espera(4200);
     }
   }
-  invitar();
+  invitar(1500);
 
   // Para pruebas
   medirDock();

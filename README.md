@@ -12,7 +12,10 @@ el cubo gira 90° sobre uno de sus ejes principales y revela el menú de esa car
 
 - **Las caras responden siempre**, en cualquier posición: al apuntar otra cara, el cubo gira hacia ella; al dejar el cursor un momento sobre la cara actual, vuelve al reposo. También vuelve con `Esc` o con un clic en el fondo.
 - **Mazo de cartas:** cada subtítulo del menú saca su carta del mazo, a la derecha del cubo. Clic en la carta o flechas (← →) para pasar.
-- **Pantallas táctiles:** tocar una cara para girar; todo se ordena en una columna.
+- **Celular, tablet y PC angosto (menos de 1100 px de ancho):** al tocar una cara, el cubo gira, se encoge y se guarda en la esquina superior derecha, y la cara elegida se despliega como un *tapete* visto desde arriba. Sobre el tapete quedan el menú (en una tarjeta) y el mazo, sin necesidad de desplazarse. Tocar el cubo pequeño o «Cambiar menú» lo trae de vuelta para elegir otra cara.
+  - Vertical: menú arriba y mazo abajo. En celulares bajos (menos de 760 px de alto) el menú se vuelve una tira de fichas deslizable.
+  - Horizontal: menú y mazo lado a lado.
+  - La primera carta se destapa sola y las cartas se pasan deslizando el dedo sobre el mazo.
 - Respeta `prefers-reduced-motion`.
 
 ## Estructura

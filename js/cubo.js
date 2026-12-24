@@ -19,6 +19,10 @@
   if (!escenario || !cubo) return;
 
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Celular, tablet o PC angosto: la cara elegida se vuelve tapete y el cubo se guarda en la esquina
+  const compacto = window.matchMedia('(max-width: 1099px)');
+  const dock = document.getElementById('dock');
+  const cuboVista = cubo.closest('.cubo-vista');
   const espera = (ms) => new Promise((r) => setTimeout(r, reducido.matches ? 0 : ms));
 
   /* ======================= GIRO DEL CUBO ======================= */
@@ -63,7 +67,7 @@
     const total = tramos.reduce((a, t) => a + Math.abs(t.hasta - t.desde), 0);
     if (!total) { if (alCruzarReposo) alCruzarReposo(); return Promise.resolve(); }
 
-    const duracion = reducido.matches ? 0 : 700 + total * 10;   // 90° ≈ 1,6 s · 180° ≈ 2,5 s
+    const duracion = reducido.matches ? 0 : (700 + total * 10) * (compacto.matches ? 0.72 : 1);   // 90° ≈ 1,6 s · 180° ≈ 2,5 s
     const hundir = Math.min(0.08, total / 2400);                // el cubo "se aleja" un poco al girar
     return new Promise((resolver) => {
       const inicio = performance.now();
@@ -128,6 +132,31 @@
     caraOculta.setAttribute('aria-hidden', String(nombre !== 'ideas'));
   }
 
+  /* ---------- Tapete (pantallas compactas) ---------- */
+  function medirDock() {
+    // El cubo guardado mide ~52 px de alto (la proyección isométrica mide √3 veces el lado)
+    const lado = cuboVista.offsetWidth || 200;
+    escenario.style.setProperty('--k-dock', (52 / (lado * 1.73)).toFixed(4));
+  }
+  const enTapete = () => 'tapete' in escenario.dataset;
+  function abrirTapete(nombre) {
+    medirDock();
+    escenario.dataset.tapete = nombre;
+    document.body.classList.add('con-tapete');
+    dock.setAttribute('aria-label', `Cambiar menú. Ahora: ${(DATOS[nombre] || {}).titulo || nombre}`);
+  }
+  function cerrarTapete() {
+    if (!enTapete()) return;
+    delete escenario.dataset.tapete;
+    document.body.classList.remove('con-tapete');
+  }
+  dock.addEventListener('click', () => ir('reposo'));
+  window.addEventListener('resize', medirDock, { passive: true });
+  compacto.addEventListener('change', () => {
+    if (!compacto.matches) cerrarTapete();
+    else if (estado !== 'reposo' && escenario.dataset.estado === estado) abrirTapete(estado);
+  });
+
   async function ir(nombre) {
     const cfg = ESTADOS[nombre];
     if (!cfg || nombre === estado) return;
@@ -135,14 +164,23 @@
     estado = nombre;
     mostrarPanel(null);
     recogerMazo();
+    cerrarTapete();
     escenario.dataset.estado = 'girando';
     await animarA(cfg.eje, cfg.angulo, () => prepararCaraOculta(nombre));
     if (estado !== nombre) return;            // otro giro tomó el relevo
     escenario.dataset.estado = nombre;
     escenario.dataset.lado = nombre === 'educativa' ? 'invertido' : 'normal';
     if (nombre !== 'reposo') {
+      if (compacto.matches) {
+        // El cubo se guarda y la cara se despliega; luego se reparten las cartas sobre el tapete
+        abrirTapete(nombre);
+        await espera(480);
+        if (estado !== nombre) return;
+      }
       mostrarPanel(nombre);
-      repartirMazo(nombre);
+      await repartirMazo(nombre);
+      // En pantallas compactas la primera carta se destapa sola: la información queda a la vista
+      if (compacto.matches && estado === nombre && mazoDe === nombre && !destapada) mostrarCarta(0);
     }
   }
 
@@ -176,7 +214,7 @@
 
   document.querySelectorAll('.cara-patron').forEach((cara) => {
     cara.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || girando()) return;
+      if (e.pointerType !== 'mouse' || girando() || enTapete()) return;
       // Tras un giro, espera a que el cursor se mueva de verdad antes de volver a girar
       if (Math.hypot(e.clientX - finGiro.x, e.clientY - finGiro.y) < 6) return;
       finGiro = { x: -999, y: -999 };
@@ -184,6 +222,8 @@
     });
     cara.addEventListener('pointerleave', () => { if (caraEnEspera === cara) soltarCara(); });
     cara.addEventListener('click', () => {
+      // Cubo guardado en la esquina: tocarlo lo trae de vuelta para elegir otro menú
+      if (enTapete()) { soltarCara(); ir('reposo'); return; }
       const destino = destinoDe(cara);
       soltarCara();
       ir(destino);
@@ -200,7 +240,7 @@
     }
   });
   document.addEventListener('click', (e) => {
-    if (estado === 'reposo' || !mesa.hidden) return;
+    if (estado === 'reposo' || !mesa.hidden || compacto.matches) return;
     if (e.target.closest('.cubo, .panel, .mazo-zona, .selector, .mesa, a, button')) return;
     ir('reposo');
   });
@@ -263,6 +303,12 @@
     contador.textContent = destapada ? `${orden[0] + 1} / ${n}` : `${n} cartas`;
     document.querySelectorAll('[data-carta]').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.carta) === arriba && !!b.closest(`[data-panel="${mazoDe}"], #cara-oculta`))));
     zonaMazo.classList.toggle('con-carta', destapada);
+    // Tira de fichas (celulares pequeños): lleva a la vista la ficha de la carta abierta
+    const actualBtn = document.querySelector(`[data-panel="${mazoDe}"] [data-carta="${arriba}"]`);
+    const tira = actualBtn && actualBtn.closest('.panel-lista');
+    if (tira && tira.scrollWidth > tira.clientWidth + 4) {
+      tira.scrollTo({ left: actualBtn.parentElement.offsetLeft - 14, behavior: reducido.matches ? 'auto' : 'smooth' });
+    }
   }
 
   async function repartirMazo(nombre) {
@@ -344,7 +390,27 @@
     mostrarCarta((actual + paso + n) % n);
   }
 
+  // Deslizar el dedo sobre el mazo pasa las cartas
+  let toque = null;
+  let deslizo = false;
+  mazo.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    toque = { x: e.clientX, y: e.clientY };
+  });
+  mazo.addEventListener('pointerup', (e) => {
+    if (!toque) return;
+    const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      deslizo = true;
+      setTimeout(() => { deslizo = false; }, 350);
+      pasar(dx < 0 ? 1 : -1);
+    }
+  });
+  mazo.addEventListener('pointercancel', () => { toque = null; });
+
   mazo.addEventListener('click', (e) => {
+    if (deslizo) return;
     if (e.target.closest('a')) return;
     const accion = e.target.closest('[data-accion]');
     if (accion) { if (accion.dataset.accion === 'portafolio') abrirMesa(accion); return; }
@@ -415,10 +481,13 @@
   function colocarAbanico(abierto) {
     const cartas = [...abanico.children];
     const n = cartas.length;
+    // En pantallas angostas las cartas se solapan, como una mano de naipes
+    const w = cartas.length ? cartas[0].offsetWidth : 0;
+    const paso = n > 1 && w ? Math.min(w * 0.96, (abanico.clientWidth - w - 24) / (n - 1)) : 0;
     cartas.forEach((el, i) => {
       const k = i - (n - 1) / 2;
       el.style.setProperty('--giro', abierto ? `${k * 3.2}deg` : '0deg');
-      el.style.setProperty('--x', abierto ? `${k * 96}%` : '0%');
+      el.style.setProperty('--x', abierto ? `${(k * paso).toFixed(1)}px` : '0px');
       el.style.setProperty('--y', abierto ? `${k * k * 4}px` : '40px');
       el.style.transitionDelay = abierto && !reducido.matches ? `${i * 70}ms` : '0ms';
     });
@@ -466,6 +535,7 @@
     if (c) abrirVideo(Number(c.dataset.video));
   });
   document.getElementById('mesa-cerrar').addEventListener('click', cerrarMesa);
+  window.addEventListener('resize', () => { if (!mesa.hidden) colocarAbanico(true); }, { passive: true });
   document.getElementById('reproductor-volver').addEventListener('click', cerrarVideo);
   mesa.addEventListener('click', (e) => { if (e.target === mesa) cerrarMesa(); });
 
@@ -477,5 +547,6 @@
   }, 1500);
 
   // Para pruebas
+  medirDock();
   window.okaCubo = { abrirMesa, abrirVideo, ir, mostrarCarta, pasar, get estado() { return estado; }, get orden() { return orden.slice(); } };
 })();

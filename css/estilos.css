@@ -26,6 +26,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
+html { overflow-x: clip; }
 body {
   margin: 0;
   background: var(--azul);
@@ -293,22 +294,192 @@ body.con-mesa { overflow: hidden; }
 
 .pie { text-align: center; padding: .8rem 1rem 1.1rem; color: #7d8598; font-size: .78rem; }
 
-/* ---------- Pantallas medianas y pequeñas: todo en columna ---------- */
-@media (max-width: 900px) {
-  :root { --s: clamp(160px, 52vw, 300px); --carta-w: clamp(230px, 72vw, 300px); }
-  .escenario { grid-template-columns: 1fr; justify-items: center; min-height: 0; gap: 0; }
-  .escenario[data-lado] .col-menu, .escenario[data-lado] .col-mazo, .escenario[data-lado] .col-cubo { grid-column: 1; grid-row: auto; }
-  .col-cubo { order: 1; padding: calc(var(--s) * .34) 0 calc(var(--s) * .36); }
-  .col-menu { order: 2; justify-content: center; width: 100%; }
-  .col-mazo { order: 3; justify-content: center; width: 100%; margin-top: 1.2rem; }
-  .panel, .panel-ideas { display: block; text-align: left; width: min(100%, 420px); max-width: none; background: var(--azul-2); border-radius: 14px; padding: 1rem 1.2rem; transform: none; }
-  .panel[hidden] { display: none; }
-  .panel-lista button { text-align: left; }
-  .panel-lista button::after { content: none; }
+/* ==========================================================
+   Pantallas compactas (celular, tablet, PC en vertical)
+   El cubo elige; la cara elegida se despliega como un tapete
+   visto desde arriba y el cubo se guarda, pequeño, en la esquina.
+   ========================================================== */
+.tapete, .dock, .pista-cubo { display: none; }
+
+@media (max-width: 1099px) {
+  :root {
+    --cabecera: 64px;
+    --curva: cubic-bezier(.65, 0, .25, 1);
+    --s: min(56vw, 38dvh, 340px);
+  }
+  body { height: 100dvh; min-height: 0; }
+  body.con-tapete { overflow: hidden; }
+  body.con-tapete .pie { display: none; }
+
+  .cabecera { height: var(--cabecera); padding: 0 18px; display: flex; align-items: center; position: relative; z-index: 30; }
+  .marca img { height: 34px; }
+
+  .portada { display: grid; padding: 0; min-height: 0; place-items: stretch; position: relative; }
+  .escenario {
+    position: relative; max-width: none; height: 100%; min-height: 0; overflow: hidden;
+    display: grid; gap: 14px; align-items: stretch;
+    padding: 18px 26px 24px;
+  }
+
+  /* El cubo flota: al centro en reposo, en la esquina cuando hay tapete */
+  .col-cubo {
+    position: fixed; z-index: 40;
+    left: 50%; top: calc(var(--cabecera) + (100dvh - var(--cabecera)) * .45);
+    width: var(--s); height: var(--s);
+    translate: -50% -50%; scale: 1;
+    transition: left .8s var(--curva), top .8s var(--curva), scale .8s var(--curva);
+  }
+  .escenario[data-tapete] .col-cubo { left: calc(100% - 46px); top: calc(var(--cabecera) / 2); scale: var(--k-dock, .14); }
+  .escenario[data-tapete] .cara-patron:hover { filter: none; }
+
+  /* Botón que acompaña al cubo guardado */
+  .dock {
+    display: flex; align-items: center;
+    position: fixed; z-index: 35; top: 0; right: 0;
+    height: var(--cabecera); padding: 0 92px 0 16px;
+    background: none; border: 0; cursor: pointer;
+    font: 600 .9rem/1.2 var(--fuente); color: var(--crema-2);
+    opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s;
+  }
+  .dock:hover, .dock:focus-visible { color: var(--crema); }
+  .escenario[data-tapete] ~ .dock, body.con-tapete .dock { opacity: 1; visibility: visible; transition-delay: .45s, 0s; }
+
+  .pista-cubo {
+    display: block; position: absolute; left: 0; right: 0; bottom: 6%;
+    margin: 0; padding: 0 2rem; text-align: center;
+    color: var(--crema-2); font-size: .95rem;
+    transition: opacity .4s ease;
+  }
+  body.con-tapete .pista-cubo, .escenario:not([data-estado="reposo"]) ~ .pista-cubo { opacity: 0; }
+
+  /* El tapete: la cara elegida, vista desde arriba */
+  .tapete {
+    display: block; position: absolute; inset: 0 10px 10px; z-index: 0;
+    border-radius: 22px; overflow: hidden; pointer-events: none;
+    background: var(--azul-2);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--acento-tapete, var(--naranja)) 45%, transparent);
+    clip-path: inset(42% 38% 42% 38% round 22px); opacity: 0;
+    transition: clip-path .8s var(--curva), opacity .35s ease;
+  }
+  .tapete::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: max(150vw, 150dvh); aspect-ratio: 1; translate: -50% -50%;
+    background: var(--marca-tapete, none) center / 100% 100% no-repeat;
+    opacity: .085;
+  }
+  .escenario[data-tapete] .tapete { clip-path: inset(0 0 0 0 round 22px); opacity: 1; }
+  .escenario[data-tapete="investigacion"] { --marca-tapete: url(../img/marca-izquierda.svg); --acento-tapete: var(--naranja); }
+  .escenario[data-tapete="educativa"] { --marca-tapete: url(../img/marca-derecha.svg); --acento-tapete: var(--terracota-claro); }
+  .escenario[data-tapete="ideas"] { --marca-tapete: url(../img/marca-superior.svg); --acento-tapete: var(--rojo-claro); }
+
+  /* Columnas sobre el tapete (sin importar el lado del menú en PC) */
+  .escenario .col-menu, .escenario[data-lado] .col-menu,
+  .escenario .col-mazo, .escenario[data-lado] .col-mazo { position: relative; z-index: 1; min-height: 0; min-width: 0; justify-content: center; }
+  .escenario[data-lado] .col-menu { grid-column: 1; grid-row: 1; }
+
+  /* Menú: una tarjeta índice sobre el tapete */
+  .panel, .escenario[data-lado="invertido"] .panel {
+    width: 100%; max-width: 520px; max-height: 100%;
+    display: flex; flex-direction: column;
+    text-align: left; background: var(--azul);
+    border: 2px solid var(--acento); border-radius: 16px;
+    padding: 14px 16px 8px;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .35);
+    transform: translateY(10px);
+  }
+  .panel.visible, .escenario[data-lado="invertido"] .panel.visible { transform: none; }
+  .panel-titulo { font-size: 1.2rem; margin-bottom: .3rem; }
+  .panel-lista { overflow-y: auto; overscroll-behavior: contain; }
+  .panel-lista button, .escenario[data-lado="invertido"] .panel-lista button {
+    display: block; width: 100%; min-height: 42px; padding: .5rem 0;
+    text-align: left; font-size: 1.04rem;
+  }
+  .panel-lista li + li button { border-top: 1px solid rgba(244, 236, 228, .08); }
+  .panel-lista button::after, .escenario[data-lado="invertido"] .panel-lista button::after { content: none; }
   .panel-lista button::before { content: "•\00a0"; color: var(--acento); }
+
+  /* Mazo: centrado en su espacio, la carta ocupa lo que haya */
+  .col-mazo, .escenario[data-lado] .col-mazo { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .mazo-zona { width: 100%; height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 10px; }
+  .mazo {
+    --carta-w: 100%;
+    width: min(100%, 400px); height: min(100%, 450px);
+    translate: -8px 8px;           /* compensa el desplazamiento de las cartas de abajo */
+    touch-action: pan-y;
+  }
+  .carta-cara { overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.05rem 1rem; }
+  .carta h3 { font-size: 1.25rem; }
   .cara-lista { display: none; }
 }
 
+/* Celular o tablet en vertical: menú arriba, mazo abajo */
+@media (max-width: 1099px) and (orientation: portrait) {
+  .escenario { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .col-menu, .escenario[data-lado] .col-menu { align-items: flex-start; }
+  .col-mazo, .escenario[data-lado] .col-mazo { grid-column: 1; grid-row: 2; }
+  .panel { max-height: 46dvh; }
+}
+
+/* Vertical y bajo (celulares pequeños): el menú se vuelve una tira de fichas */
+@media (max-width: 1099px) and (orientation: portrait) and (max-height: 760px) {
+  .escenario { padding: 14px 20px 18px; gap: 12px; }
+  .panel { padding: 12px 0 10px; }
+  .panel-titulo { padding: 0 14px; font-size: 1.12rem; }
+  .panel-lista {
+    position: relative; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden;
+    padding: 4px 14px 4px; scroll-snap-type: x proximity; scroll-padding: 0 14px;
+    scrollbar-width: none;
+  }
+  .panel-lista::-webkit-scrollbar { display: none; }
+  .panel-lista li { flex: none; scroll-snap-align: start; }
+  .panel-lista li + li button { border-top: 0; }
+  .panel-lista button, .escenario[data-lado="invertido"] .panel-lista button {
+    width: auto; min-height: 40px; padding: .45rem .85rem;
+    border: 1.5px solid color-mix(in srgb, var(--acento) 55%, transparent); border-radius: 999px;
+    font-size: .95rem; white-space: nowrap;
+  }
+  .panel-lista button::before, .escenario[data-lado="invertido"] .panel-lista button::before { content: none; }
+  .panel-lista button[aria-current="true"] { background: var(--acento); color: var(--azul); text-decoration: none; border-color: var(--acento); }
+}
+
+/* Horizontal (celular acostado, tablet, PC angosto): menú y mazo lado a lado */
+@media (max-width: 1099px) and (orientation: landscape) {
+  :root { --s: min(34vw, 48dvh, 320px); }
+  .escenario { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); column-gap: clamp(16px, 4vw, 48px); }
+  .col-menu, .escenario[data-lado] .col-menu { align-items: center; justify-content: flex-end; }
+  .col-mazo, .escenario[data-lado] .col-mazo { grid-column: 2; grid-row: 1; }
+  .mazo { width: min(100%, 380px); }
+  .pista-cubo { bottom: 4%; }
+}
+
+/* Tablets: letra y cartas un poco más grandes */
+@media (max-width: 1099px) and (min-width: 700px) and (min-height: 700px) {
+  .panel { max-width: 560px; padding: 18px 22px 10px; }
+  .panel-titulo { font-size: 1.45rem; }
+  .panel-lista button, .escenario[data-lado="invertido"] .panel-lista button { font-size: 1.15rem; min-height: 48px; }
+  .mazo { width: min(100%, 440px); height: min(100%, 500px); }
+  .carta-cara { padding: 1.5rem 1.4rem; gap: .7rem; }
+  .carta h3 { font-size: 1.55rem; }
+  .carta p { font-size: 1.05rem; }
+  .carta-enlaces { font-size: 1rem; }
+}
+
+/* Horizontal y muy bajo (celular acostado): todo más compacto */
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 500px) {
+  :root { --cabecera: 52px; }
+  .marca img { height: 28px; }
+  .escenario { padding: 10px 22px 16px; }
+  .panel { padding: 10px 14px 4px; }
+  .panel-titulo { font-size: 1.05rem; }
+  .panel-lista button, .escenario[data-lado="invertido"] .panel-lista button { min-height: 36px; padding: .32rem 0; font-size: .95rem; }
+  .mazo-controles { gap: .5rem; }
+  .mazo-boton { width: 38px; height: 38px; }
+  .carta-cara { padding: .8rem .9rem; gap: .35rem; }
+  .carta h3 { font-size: 1.08rem; }
+  .carta p { font-size: .88rem; line-height: 1.42; }
+  .pie { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .carta, .panel { transition-duration: .01ms !important; }
+  .carta, .panel, .col-cubo, .tapete, .dock { transition-duration: .01ms !important; }
 }

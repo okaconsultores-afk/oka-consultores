@@ -27,6 +27,9 @@
     <h1 class="oculto">Oka Consultores: investigación, creación e innovación educativa</h1>
 
     <div class="escenario" id="escenario" data-estado="reposo">
+      <!-- Tapete: en pantallas compactas, la cara elegida vista desde arriba -->
+      <div class="tapete" aria-hidden="true"></div>
+
       <!-- Columna izquierda: menú de la cara activa -->
       <div class="col-menu">
         <nav class="panel" data-panel="investigacion" aria-label="Servicios de investigación" hidden>
@@ -77,6 +80,9 @@
         </div>
       </div>
     </div>
+
+    <p class="pista-cubo">Toca una cara del cubo para abrir su menú</p>
+    <button type="button" class="dock" id="dock">Cambiar menú</button>
 
     <!-- Acceso por teclado (oculto hasta recibir foco) -->
     <div class="selector" role="group" aria-label="Caras del cubo">

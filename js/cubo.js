@@ -188,9 +188,34 @@
   let caraEnEspera = null;
   let temporizador = 0;
 
+  /* Luz en el trazo: se esparce desde el punto tocado y solo ilumina el surco tallado */
+  const apagados = new WeakMap();
+  function encender(cara, x, y, ms) {
+    clearTimeout(apagados.get(cara));
+    if (x != null) { cara.style.setProperty('--lx', x + '%'); cara.style.setProperty('--ly', y + '%'); }
+    cara.style.setProperty('--t-luz', (reducido.matches ? 0 : ms) + 'ms');
+    cara.classList.add('encendida');
+  }
+  function apagar(cara, tras = 0) {
+    clearTimeout(apagados.get(cara));
+    apagados.set(cara, setTimeout(() => cara.classList.remove('encendida'), tras));
+  }
+  const puntoEn = (cara, e) => {
+    const w = cara.offsetWidth || 1, h = cara.offsetHeight || 1;
+    const x = e && typeof e.offsetX === 'number' && e.target === cara ? (e.offsetX / w) * 100 : 50;
+    const y = e && typeof e.offsetY === 'number' && e.target === cara ? (e.offsetY / h) * 100 : 50;
+    return [Math.max(0, Math.min(100, x)), Math.max(0, Math.min(100, y))];
+  };
+  // Al elegir una cara, su trazo queda encendido durante el giro y luego se apaga despacio
+  function elegirCara(cara, e) {
+    const [x, y] = puntoEn(cara, e);
+    encender(cara, x, y, 520);
+    apagar(cara, 1900);
+  }
+
   function soltarCara() {
     clearTimeout(temporizador);
-    if (caraEnEspera) caraEnEspera.classList.remove('cargando');
+    if (caraEnEspera) { caraEnEspera.classList.remove('cargando'); apagar(caraEnEspera); }
     caraEnEspera = null;
   }
   const destinoDe = (cara) => (cara.dataset.ir === estado ? 'reposo' : cara.dataset.ir);
@@ -202,10 +227,13 @@
     // Otra cara: respuesta rápida. La cara actual: hay que quedarse un momento para volver.
     const ms = estado === 'reposo' ? 220 : (cara.dataset.ir === estado ? 1000 : 420);
     cara.style.setProperty('--carga', ms + 'ms');
-    requestAnimationFrame(() => cara.classList.add('cargando'));
+    requestAnimationFrame(() => { cara.classList.add('cargando'); encender(cara, null, null, ms); });
     temporizador = setTimeout(() => {
       const destino = destinoDe(cara);
-      soltarCara();
+      clearTimeout(temporizador);
+      cara.classList.remove('cargando');
+      caraEnEspera = null;
+      apagar(cara, 1900);
       ir(destino);
     }, ms);
   }
@@ -214,25 +242,34 @@
 
   document.querySelectorAll('.cara-patron').forEach((cara) => {
     cara.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || girando() || enTapete()) return;
+      if (e.pointerType !== 'mouse' || enTapete()) return;
+      // La luz sigue al cursor como una linterna sobre la piedra
+      if (!cara.classList.contains('encendida')) { const [x, y] = puntoEn(cara, e); cara.style.setProperty('--lx', x + '%'); cara.style.setProperty('--ly', y + '%'); }
+      cara.classList.add('linterna');
+      if (girando()) return;
       // Tras un giro, espera a que el cursor se mueva de verdad antes de volver a girar
       if (Math.hypot(e.clientX - finGiro.x, e.clientY - finGiro.y) < 6) return;
       finGiro = { x: -999, y: -999 };
       apuntarCara(cara);
     });
-    cara.addEventListener('pointerleave', () => { if (caraEnEspera === cara) soltarCara(); });
-    cara.addEventListener('click', () => {
+    cara.addEventListener('pointerleave', () => { cara.classList.remove('linterna'); if (caraEnEspera === cara) soltarCara(); });
+    cara.addEventListener('click', (e) => {
       // Cubo guardado en la esquina: tocarlo lo trae de vuelta para elegir otro menú
       if (enTapete()) { soltarCara(); ir('reposo'); return; }
       const destino = destinoDe(cara);
       soltarCara();
+      elegirCara(cara, e);
       ir(destino);
     });
   });
 
   // Volver al reposo: tecla Esc o clic en el fondo vacío
   document.addEventListener('keydown', (e) => {
-    if (!mesa.hidden) { if (e.key === 'Escape') { if (!reproductor.hidden) cerrarVideo(); else cerrarMesa(); } return; }
+    if (!mesa.hidden) {
+      if (e.key === 'Escape') { if (!reproductor.hidden) cerrarVideo(); else cerrarMesa(); }
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && reproductor.hidden) { e.preventDefault(); pasarCaso(e.key === 'ArrowRight' ? 1 : -1); }
+      return;
+    }
     if (e.key === 'Escape' && estado !== 'reposo') ir('reposo');
     if (!zonaMazo.hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input, textarea')) {
       e.preventDefault();
@@ -423,9 +460,11 @@
   document.getElementById('mazo-ant').addEventListener('click', () => pasar(-1));
 
   /* ======================= MESA DEL PORTAFOLIO ======================= */
+  // Un mazo de casos: la botonera y los logos traen al frente el caso elegido
   const PORTA = window.OKA_PORTAFOLIO || { videos: [], clientes: [] };
   const mesa = document.getElementById('mesa');
-  const abanico = document.getElementById('abanico');
+  const pmazo = document.getElementById('pmazo');
+  const botonera = document.getElementById('botonera-casos');
   const reproductor = document.getElementById('reproductor');
   const video = document.getElementById('reproductor-video');
   let disparador = null;
@@ -441,71 +480,137 @@
       : `<span class="logo-mini texto">${c.corto || c.nombre}</span>`;
   };
 
-  abanico.innerHTML = PORTA.videos.map((v, i) => `
-    <button type="button" class="carta-video" data-video="${i}" data-clientes="${v.clientes.join(' ')}" style="--i:${i}"
-      aria-label="${v.titulo}. ${v.tipo}. ${relacionTexto(v)} ${nombres(v.clientes)}">
-      <span class="carta-video-imagen formato-${v.formato}"><img src="${v.poster}" alt="" loading="lazy"><span class="carta-video-play" aria-hidden="true"></span></span>
-      <span class="carta-video-cuerpo" aria-hidden="true">
-        <span class="carta-video-tipo">${v.tipo}</span>
-        <span class="carta-video-titulo">${v.titulo}</span>
-        <span class="carta-video-pie"><span class="carta-video-rel">${relacionTexto(v)}</span><span class="carta-video-logos">${v.clientes.map(logoMini).join('')}</span></span>
-      </span>
-    </button>`).join('');
+  pmazo.innerHTML = PORTA.videos.map((v, i) => `
+    <article class="caso" data-caso="${i}" aria-label="${v.titulo}">
+      <button type="button" class="caso-foto formato-${v.formato}" data-video="${i}" aria-label="Ver el video: ${v.titulo}">
+        <img src="${v.poster}" alt="" loading="lazy"><span class="caso-play" aria-hidden="true"></span>
+      </button>
+      <p class="caso-tipo">${v.tipo}</p>
+      <h3 class="caso-titulo">${v.titulo}</h3>
+      <div class="caso-pie">
+        <span class="caso-rel">${relacionTexto(v)} ${nombres(v.clientes)}</span>
+      </div>
+    </article>`).join('');
+  botonera.innerHTML = PORTA.videos.map((v, i) =>
+    `<li><button type="button" data-ir-caso="${i}" aria-pressed="false">${v.corto || v.titulo}</button></li>`).join('');
   document.getElementById('fichas').innerHTML = PORTA.clientes.map((c) => `
     <li><button type="button" class="ficha${c.fondo === 'oscuro' ? ' oscuro' : ''}${c.logo ? '' : ' sin-logo'}" data-cliente="${c.id}" aria-pressed="false" title="${c.nombre}">
       ${c.logo ? `<img src="${c.logo}" alt="${c.nombre}" loading="lazy">` : `<span>${c.corto || c.nombre}</span>`}
     </button></li>`).join('');
-  const fichasPista = document.getElementById('fichas-pista');
-  const pistaBase = fichasPista.textContent;
 
-  function filtrar(id) {
-    const activo = id && abanico.dataset.filtro !== id ? id : '';
-    abanico.dataset.filtro = activo;
-    [...abanico.children].forEach((el) => {
-      const toca = activo && el.dataset.clientes.split(' ').includes(activo);
-      el.classList.toggle('destacada', !!toca);
-      el.classList.toggle('atenuada', !!activo && !toca);
+  let casos = PORTA.videos.map((_, i) => i);   // casos[0] es el caso del frente
+  let ocupadoCaso = false;
+  const giroCaso = (i) => (((i * 53) % 7) - 3) * 0.9;
+
+  function colocarCasos() {
+    const n = casos.length;
+    casos.forEach((i, p) => {
+      const el = pmazo.children[i];
+      el.style.zIndex = String(n - p);
+      const visible = p < 4;
+      el.style.transform = `translate(${p * 5}px, ${p * -4}px) rotate(${p === 0 ? 0 : giroCaso(i)}deg)`;
+      el.style.opacity = visible ? '1' : '0';
+      el.classList.toggle('al-frente', p === 0);
+      el.setAttribute('aria-hidden', String(p !== 0));
+      el.querySelectorAll('button').forEach((b) => { b.tabIndex = p === 0 ? 0 : -1; });
     });
-    document.querySelectorAll('.ficha').forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.cliente === activo)));
-    if (!activo) { fichasPista.textContent = pistaBase; return; }
-    const obras = PORTA.videos.filter((v) => v.clientes.includes(activo));
-    fichasPista.textContent = `${CLI[activo].nombre}: ${obras.map((v) => `${v.titulo}, ${v.relacion === 'alianza' ? 'en alianza' : 'por encargo'}`).join(' · ')}`;
+    const actual = casos[0];
+    const v = PORTA.videos[actual];
+    botonera.querySelectorAll('[data-ir-caso]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.irCaso) === actual)));
+    document.querySelectorAll('.ficha').forEach((f) => f.setAttribute('aria-pressed', String(!!v && v.clientes.includes(f.dataset.cliente))));
+    // Las tiras (en celular) llevan a la vista el logo del caso del frente
+    const lista = document.getElementById('fichas');
+    const logo = lista.querySelector('.ficha[aria-pressed="true"]');
+    if (logo && lista.scrollWidth > lista.clientWidth + 4) {
+      lista.scrollTo({ left: logo.parentElement.offsetLeft - lista.clientWidth / 2 + logo.offsetWidth / 2, behavior: reducido.matches ? 'auto' : 'smooth' });
+    }
+    // La botonera lleva a la vista el caso del frente
+    const btn = botonera.querySelector(`[data-ir-caso="${actual}"]`);
+    if (btn && botonera.scrollWidth > botonera.clientWidth + 4) {
+      botonera.scrollTo({ left: btn.parentElement.offsetLeft - botonera.clientWidth / 2 + btn.offsetWidth / 2, behavior: reducido.matches ? 'auto' : 'smooth' });
+    }
   }
+
+  async function traerCaso(i) {
+    if (ocupadoCaso || !pmazo.children[i]) return;
+    cerrarVideo();
+    const el = pmazo.children[i];
+    if (casos[0] === i) {
+      el.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' });
+      return;
+    }
+    ocupadoCaso = true;
+    // La tarjeta sale del mazo hacia un lado y vuelve encima de todas
+    el.style.opacity = '1';
+    el.style.zIndex = '99';
+    el.classList.add('sacando');
+    el.style.transform = `translate(58%, -14px) rotate(8deg)`;
+    await espera(420);
+    el.classList.remove('sacando');
+    const antes = casos[0];
+    casos = casos.filter((x) => x !== i && x !== antes);
+    casos.unshift(i);
+    casos.push(antes);
+    colocarCasos();
+    await espera(560);
+    ocupadoCaso = false;
+  }
+  const pasarCaso = (paso) => {
+    const n = PORTA.videos.length;
+    traerCaso((casos[0] + paso + n) % n);
+  };
+
+  botonera.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ir-caso]');
+    if (b) traerCaso(Number(b.dataset.irCaso));
+  });
+  document.getElementById('caso-ant').addEventListener('click', () => pasarCaso(-1));
+  document.getElementById('caso-sig').addEventListener('click', () => pasarCaso(1));
   document.getElementById('fichas').addEventListener('click', (e) => {
     const f = e.target.closest('[data-cliente]');
     if (!f) return;
-    cerrarVideo();
-    filtrar(f.dataset.cliente);
+    // El logo trae su caso; si tiene varios, cada toque pasa al siguiente
+    const suyos = PORTA.videos.map((v, i) => (v.clientes.includes(f.dataset.cliente) ? i : -1)).filter((i) => i >= 0);
+    if (!suyos.length) return;
+    const k = suyos.indexOf(casos[0]);
+    traerCaso(suyos[(k + 1) % suyos.length]);
   });
 
-  function colocarAbanico(abierto) {
-    const cartas = [...abanico.children];
-    const n = cartas.length;
-    // En pantallas angostas las cartas se solapan, como una mano de naipes
-    const w = cartas.length ? cartas[0].offsetWidth : 0;
-    const paso = n > 1 && w ? Math.min(w * 0.96, (abanico.clientWidth - w - 24) / (n - 1)) : 0;
-    cartas.forEach((el, i) => {
-      const k = i - (n - 1) / 2;
-      el.style.setProperty('--giro', abierto ? `${k * 3.2}deg` : '0deg');
-      el.style.setProperty('--x', abierto ? `${(k * paso).toFixed(1)}px` : '0px');
-      el.style.setProperty('--y', abierto ? `${k * k * 4}px` : '40px');
-      el.style.transitionDelay = abierto && !reducido.matches ? `${i * 70}ms` : '0ms';
-    });
-  }
+  // Deslizar el dedo sobre el mazo de casos
+  let toqueCaso = null;
+  pmazo.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') toqueCaso = { x: e.clientX, y: e.clientY }; });
+  pmazo.addEventListener('pointerup', (e) => {
+    if (!toqueCaso) return;
+    const dx = e.clientX - toqueCaso.x, dy = e.clientY - toqueCaso.y;
+    toqueCaso = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { deslizo = true; setTimeout(() => { deslizo = false; }, 350); pasarCaso(dx < 0 ? 1 : -1); }
+  });
+  pmazo.addEventListener('pointercancel', () => { toqueCaso = null; });
+  pmazo.addEventListener('click', (e) => {
+    if (deslizo) return;
+    const c = e.target.closest('[data-video]');
+    if (c && Number(c.dataset.video) === casos[0]) abrirVideo(casos[0]);
+    else if (e.target.closest('.caso')) pasarCaso(1);
+  });
 
   function abrirMesa(origen) {
     disparador = origen || null;
     mesa.hidden = false;
     document.body.classList.add('con-mesa');
-    colocarAbanico(false);
-    requestAnimationFrame(() => requestAnimationFrame(() => { mesa.classList.add('abierta'); colocarAbanico(true); }));
+    // Reparto: el mazo llega desde abajo
+    [...pmazo.children].forEach((el) => { el.style.transition = 'none'; el.style.transform = 'translate(0, 70px) rotate(-6deg)'; el.style.opacity = '0'; });
+    pmazo.offsetWidth;
+    [...pmazo.children].forEach((el, i) => { el.style.transition = ''; el.style.transitionDelay = reducido.matches ? '0ms' : `${(PORTA.videos.length - i) * 40}ms`; });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      mesa.classList.add('abierta');
+      colocarCasos();
+      setTimeout(() => [...pmazo.children].forEach((el) => { el.style.transitionDelay = ''; }), 900);
+    }));
     setTimeout(() => document.getElementById('mesa-cerrar').focus(), 50);
   }
   function cerrarMesa() {
     cerrarVideo();
-    filtrar('');
     mesa.classList.remove('abierta');
-    colocarAbanico(false);
     setTimeout(() => { mesa.hidden = true; document.body.classList.remove('con-mesa'); if (disparador) disparador.focus(); }, reducido.matches ? 0 : 450);
   }
   function abrirVideo(i) {
@@ -517,7 +622,7 @@
     document.getElementById('reproductor-titulo').textContent = v.titulo;
     document.getElementById('reproductor-tipo').textContent = v.tipo;
     document.getElementById('reproductor-rel').innerHTML = `<span>${relacionTexto(v)}</span>${v.clientes.filter((id) => CLI[id] && CLI[id].logo).map(logoMini).join('')}<span class="reproductor-nombres">${nombres(v.clientes)}</span>`;
-    abanico.classList.add('oculto-abanico');
+    pmazo.classList.add('oculto-mazo');
     reproductor.hidden = false;
     requestAnimationFrame(() => reproductor.classList.add('visible'));
     video.play().catch(() => {});
@@ -528,25 +633,42 @@
     reproductor.classList.remove('visible');
     reproductor.hidden = true;
     video.removeAttribute('src'); video.load();
-    abanico.classList.remove('oculto-abanico');
+    pmazo.classList.remove('oculto-mazo');
   }
-  abanico.addEventListener('click', (e) => {
-    const c = e.target.closest('[data-video]');
-    if (c) abrirVideo(Number(c.dataset.video));
-  });
   document.getElementById('mesa-cerrar').addEventListener('click', cerrarMesa);
-  window.addEventListener('resize', () => { if (!mesa.hidden) colocarAbanico(true); }, { passive: true });
   document.getElementById('reproductor-volver').addEventListener('click', cerrarVideo);
   mesa.addEventListener('click', (e) => { if (e.target === mesa) cerrarMesa(); });
 
-  /* ---------- Invitación sutil: un pequeño amago de giro ---------- */
-  setTimeout(async () => {
-    if (interactuo || reducido.matches || estado !== 'reposo' || girando()) return;
+  /* ---------- Invitación sin palabras: un dedo fantasma toca la piedra y el trazo se enciende ---------- */
+  const carasPatron = [...document.querySelectorAll('.cara-patron')];
+  async function toqueFantasma(cara) {
+    const h = cara.querySelector('.huella');
+    const x = 38 + Math.random() * 24, y = 38 + Math.random() * 24;
+    h.style.left = x + '%'; h.style.top = y + '%';
+    h.classList.remove('pulsa'); h.offsetWidth; h.classList.add('pulsa');
+    await espera(260);
+    encender(cara, x, y, 900);
+    await espera(1500);
+    if (!cara.classList.contains('cargando')) apagar(cara);
+  }
+  async function invitar() {
+    if (reducido.matches) return;
+    await espera(1500);
+    if (interactuo || estado !== 'reposo') return;
     await animarA('Y', 16);
     if (estado === 'reposo' && !interactuo) await animarA(null, 0);
-  }, 1500);
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      for (const cara of carasPatron) {
+        await espera(900);
+        if (interactuo || estado !== 'reposo' || girando()) return;
+        await toqueFantasma(cara);
+      }
+      await espera(5200);
+    }
+  }
+  invitar();
 
   // Para pruebas
   medirDock();
-  window.okaCubo = { abrirMesa, abrirVideo, ir, mostrarCarta, pasar, get estado() { return estado; }, get orden() { return orden.slice(); } };
+  window.okaCubo = { abrirMesa, abrirVideo, traerCaso, ir, mostrarCarta, pasar, get estado() { return estado; }, get orden() { return orden.slice(); } };
 })();

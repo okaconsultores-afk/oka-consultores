@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oka Consultores · Investigación, creación e innovación educativa</title>
-  <meta name="claude:search" content="Sitio web de una firma consultora en investigación y educación. Un cubo isométrico interactivo gira sobre sus ejes al pasar el cursor por sus caras y revela menús de servicios; cada servicio aparece como una carta de un mazo junto al cubo. Fondo azul noche con naranja, rojo y terracota.">
+  <meta name="claude:search" content="Sitio web de una firma consultora en investigación y educación. Un cubo de piedra con petroglifos (espiral, tejido y triángulo) gira sobre sus ejes; al tocar una cara, su trazo tallado se ilumina con el color de la cara y aparece un menú. Cada servicio es una ficha de bitácora de explorador, en papel hecho a mano. Fondo azul noche con naranja, rojo y terracota.">
   <meta name="description" content="Firma consultora en investigación, creación e innovación educativa, que conecta y desarrolla ideas.">
   <meta name="theme-color" content="#152138">
   <meta property="og:title" content="Oka Consultores">
@@ -13,7 +13,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;600;700&family=Fira+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;600;700&family=Fira+Sans:wght@300;400;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -51,9 +51,9 @@
         <div class="cubo-vista">
           <div class="cubo-iso">
             <div class="cubo" id="cubo">
-              <button class="cara cara-frente cara-patron" data-ir="investigacion" aria-label="Servicios de investigación"></button>
-              <button class="cara cara-derecha cara-patron" data-ir="educativa" aria-label="Servicios de consultoría educativa"></button>
-              <button class="cara cara-arriba cara-patron" data-ir="ideas" aria-label="Tejamos ideas, conectando lenguajes"></button>
+              <button class="cara cara-frente cara-patron" data-ir="investigacion" aria-label="Servicios de investigación"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
+              <button class="cara cara-derecha cara-patron" data-ir="educativa" aria-label="Servicios de consultoría educativa"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
+              <button class="cara cara-arriba cara-patron" data-ir="ideas" aria-label="Tejamos ideas, conectando lenguajes"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
               <div class="cara cara-izq cara-texto" id="cara-oculta" aria-hidden="true"></div>
               <div class="cara cara-atras cara-texto texto-educativa" aria-hidden="true">
                 <p class="cara-titulo">Servicios de consultoría educativa</p>
@@ -81,7 +81,6 @@
       </div>
     </div>
 
-    <p class="pista-cubo">Toca una cara del cubo para abrir su menú</p>
     <button type="button" class="dock" id="dock">Cambiar menú</button>
 
     <!-- Acceso por teclado (oculto hasta recibir foco) -->
@@ -104,22 +103,32 @@
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </header>
-      <div class="abanico" id="abanico"></div>
-      <div class="reproductor" id="reproductor" hidden>
-        <div class="reproductor-carta">
-          <video id="reproductor-video" controls playsinline preload="metadata"></video>
-          <div class="reproductor-info">
-            <p class="reproductor-tipo" id="reproductor-tipo"></p>
-            <p class="reproductor-titulo" id="reproductor-titulo"></p>
-            <p class="reproductor-rel" id="reproductor-rel"></p>
+      <div class="pmesa">
+        <div class="pmazo" id="pmazo" role="region" aria-roledescription="mazo de casos" aria-live="polite"></div>
+        <div class="reproductor" id="reproductor" hidden>
+          <div class="reproductor-carta">
+            <video id="reproductor-video" controls playsinline preload="metadata"></video>
+            <div class="reproductor-info">
+              <p class="reproductor-tipo" id="reproductor-tipo"></p>
+              <p class="reproductor-titulo" id="reproductor-titulo"></p>
+              <p class="reproductor-rel" id="reproductor-rel"></p>
+            </div>
           </div>
+          <button type="button" class="reproductor-volver" id="reproductor-volver">Volver al mazo</button>
         </div>
-        <button type="button" class="reproductor-volver" id="reproductor-volver">Volver a las cartas</button>
+      </div>
+      <div class="botonera" role="group" aria-label="Casos del portafolio">
+        <button type="button" class="mazo-boton" id="caso-ant" aria-label="Caso anterior">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="botonera-casos" id="botonera-casos"></ul>
+        <button type="button" class="mazo-boton" id="caso-sig" aria-label="Caso siguiente">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
       <section class="fichas" aria-labelledby="fichas-titulo">
         <h3 id="fichas-titulo">Con quienes hemos tejido</h3>
         <ul class="fichas-lista" id="fichas"></ul>
-        <p class="fichas-pista" id="fichas-pista" aria-live="polite">Toca una ficha para ver qué tejimos con cada organización.</p>
       </section>
     </div>
   </div>

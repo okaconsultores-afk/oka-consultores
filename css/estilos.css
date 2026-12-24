@@ -53,6 +53,35 @@ button { font: inherit; color: inherit; }
 /* Cuando el cubo sube a la esquina, el logotipo se vuelve marca de agua y le cede el protagonismo */
 body.con-tapete .marca img { opacity: .3; filter: grayscale(1) brightness(1.9) contrast(.75); }
 
+/* Selector de idioma: la sigla junto al logotipo */
+.cabecera { display: flex; align-items: center; gap: 14px; position: relative; z-index: 50; }
+.idiomas { position: relative; z-index: 60; }
+.idiomas summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 40px; min-width: 44px; padding: 0 8px; justify-content: center;
+  font: 600 .8rem/1 var(--fuente); letter-spacing: .04em; color: var(--crema-2);
+  border-radius: 999px; transition: color .2s, background-color .2s;
+}
+.idiomas summary::-webkit-details-marker { display: none; }
+.idiomas summary:hover, .idiomas details[open] summary { color: var(--crema); background: rgba(244, 236, 228, .07); }
+.idiomas details[open] svg { rotate: 180deg; }
+.idiomas ul {
+  position: absolute; top: calc(100% + 6px); left: 0; margin: 0; padding: 8px;
+  list-style: none; min-width: 156px;
+  background: var(--azul); border: 1.5px solid color-mix(in srgb, var(--naranja) 40%, transparent);
+  border-radius: 10px 14px 11px 15px / 14px 10px 15px 11px;
+  outline: 1.5px dashed color-mix(in srgb, var(--naranja) 65%, transparent); outline-offset: -6px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .4);
+}
+.idiomas a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 12px;
+  color: var(--crema); text-decoration: none; font-size: .98rem; border-radius: 8px;
+}
+.idiomas a:hover { background: rgba(244, 236, 228, .07); }
+.idiomas a[aria-current="true"] { color: var(--naranja); font-weight: 600; }
+body.con-tapete .idiomas summary { opacity: .55; }
+
 /* ---------- Escenario: menú · cubo · mazo ---------- */
 .portada { flex: 1; display: grid; place-items: center; padding: 1rem clamp(1rem, 3vw, 2.5rem); }
 .escenario {

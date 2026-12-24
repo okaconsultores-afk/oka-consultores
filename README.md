@@ -25,6 +25,7 @@ index.html            Página única con todas las secciones
 css/estilos.css       Estilos (paleta y tipografía en :root)
 js/cubo.js            Lógica del cubo y del mazo de cartas
 js/contenidos.js      Textos y enlaces de cada carta, videos y clientes del portafolio (editar aquí)
+js/idiomas.js         Traducciones al inglés y al portugués, y selector de idioma
 media/videos/         Videos del portafolio (optimizados a 480p)
 media/posters/        Imagen de portada de cada video
 media/clientes/       Logos de clientes (fichas)
@@ -56,4 +57,5 @@ Para probarlo en local basta con abrir un servidor estático en la carpeta, por 
 ## Editar contenidos
 
 - Textos, subtítulos y enlaces de las cartas: `js/contenidos.js`. Los menús se generan desde ese archivo.
+- Inglés y portugués: `js/idiomas.js`, en el mismo orden de las cartas. Si cambias o agregas una carta en español, actualiza también sus traducciones. El idioma se elige con `?lang=es`, `?lang=en` o `?lang=pt`; la primera visita usa el idioma del dispositivo.
 - Tamaño del cubo: variable `--s` en `css/estilos.css`. Velocidad del giro: función `animarA` en `js/cubo.js`.

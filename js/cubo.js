@@ -10,6 +10,10 @@
   'use strict';
 
   const DATOS = window.OKA_CONTENIDOS || {};
+  const T = window.OKA_UI || {
+    cartas: (n) => `${n} cartas`, incluyeEnlaces: 'Incluye enlaces', cambiarMenuAhora: (t) => `Cambiar menú. Ahora: ${t}`,
+    y: ' y ', alianza: 'En alianza con', para: 'Para', verVideo: (t) => `Ver el video: ${t}`
+  };
   const escenario = document.getElementById('escenario');
   const cubo = document.getElementById('cubo');
   const caraOculta = document.getElementById('cara-oculta');
@@ -143,7 +147,7 @@
     medirDock();
     escenario.dataset.tapete = nombre;
     document.body.classList.add('con-tapete');
-    dock.setAttribute('aria-label', `Cambiar menú. Ahora: ${(DATOS[nombre] || {}).titulo || nombre}`);
+    dock.setAttribute('aria-label', T.cambiarMenuAhora((DATOS[nombre] || {}).titulo || nombre));
   }
   function cerrarTapete() {
     if (!enTapete()) return;
@@ -290,7 +294,7 @@
     const datos = DATOS[panel.dataset.panel];
     if (!datos) return;
     panel.querySelector('.panel-lista').innerHTML = datos.cartas
-      .map((c, i) => `<li><button type="button" data-carta="${i}"${c.enlaces || c.datos ? ' class="con-enlace" title="Incluye enlaces"' : ''}>${c.titulo}</button></li>`).join('');
+      .map((c, i) => `<li><button type="button" data-carta="${i}"${c.enlaces || c.datos ? ` class="con-enlace" title="${T.incluyeEnlaces}"` : ''}>${c.titulo}</button></li>`).join('');
   });
   escenario.addEventListener('click', (e) => {
     const boton = e.target.closest('[data-carta]');
@@ -337,7 +341,7 @@
       el.querySelectorAll('a, button').forEach((a) => { a.tabIndex = arriba ? 0 : -1; });
     });
     const arriba = destapada ? orden[0] : -1;
-    contador.textContent = destapada ? `${orden[0] + 1} / ${n}` : `${n} cartas`;
+    contador.textContent = destapada ? `${orden[0] + 1} / ${n}` : T.cartas(n);
     document.querySelectorAll('[data-carta]').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.carta) === arriba && !!b.closest(`[data-panel="${mazoDe}"], #cara-oculta`))));
     zonaMazo.classList.toggle('con-carta', destapada);
     // Tira de fichas (celulares pequeños): lleva a la vista la ficha de la carta abierta
@@ -470,8 +474,8 @@
   let disparador = null;
 
   const CLI = Object.fromEntries(PORTA.clientes.map((c) => [c.id, c]));
-  const nombres = (ids) => ids.map((id) => CLI[id] ? CLI[id].nombre : id).join(' y ');
-  const relacionTexto = (v) => (v.relacion === 'alianza' ? 'En alianza con' : 'Para');
+  const nombres = (ids) => ids.map((id) => CLI[id] ? CLI[id].nombre : id).join(T.y);
+  const relacionTexto = (v) => (v.relacion === 'alianza' ? T.alianza : T.para);
   const logoMini = (id) => {
     const c = CLI[id];
     if (!c) return '';
@@ -482,7 +486,7 @@
 
   pmazo.innerHTML = PORTA.videos.map((v, i) => `
     <article class="caso" data-caso="${i}" aria-label="${v.titulo}">
-      <button type="button" class="caso-foto formato-${v.formato}" data-video="${i}" aria-label="Ver el video: ${v.titulo}">
+      <button type="button" class="caso-foto formato-${v.formato}" data-video="${i}" aria-label="${T.verVideo(v.titulo)}">
         <img src="${v.poster}" alt="" loading="lazy"><span class="caso-play" aria-hidden="true"></span>
       </button>
       <p class="caso-tipo">${v.tipo}</p>

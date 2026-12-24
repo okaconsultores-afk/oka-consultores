@@ -10,6 +10,9 @@
   <meta property="og:title" content="Oka Consultores">
   <meta property="og:description" content="Firma consultora en investigación, creación e innovación educativa, que conecta y desarrolla ideas.">
   <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="es" href="?lang=es">
+  <link rel="alternate" hreflang="en" href="?lang=en">
+  <link rel="alternate" hreflang="pt" href="?lang=pt">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,13 +21,13 @@
 </head>
 <body>
   <header class="cabecera">
-    <a class="marca" href="./" aria-label="Oka Consultores, inicio">
+    <a class="marca" href="./" aria-label="Oka Consultores, inicio" data-i18n-aria="marca">
       <img src="img/logo-oka.png" alt="Oka Consultores" width="100" height="40">
     </a>
   </header>
 
   <main class="portada" id="contenido">
-    <h1 class="oculto">Oka Consultores: investigación, creación e innovación educativa</h1>
+    <h1 class="oculto" data-i18n="h1">Oka Consultores: investigación, creación e innovación educativa</h1>
 
     <div class="escenario" id="escenario" data-estado="reposo">
       <!-- Tapete: en pantallas compactas, la cara elegida vista desde arriba -->
@@ -32,16 +35,16 @@
 
       <!-- Columna izquierda: menú de la cara activa -->
       <div class="col-menu">
-        <nav class="panel" data-panel="investigacion" aria-label="Servicios de investigación" hidden>
-          <h2 class="panel-titulo">Servicios de investigación</h2>
+        <nav class="panel" data-panel="investigacion" aria-label="Servicios de investigación" data-i18n-aria="investigacion" hidden>
+          <h2 class="panel-titulo" data-i18n="investigacion">Servicios de investigación</h2>
           <ul class="panel-lista"></ul>
         </nav>
-        <nav class="panel" data-panel="educativa" aria-label="Servicios de consultoría educativa" hidden>
-          <h2 class="panel-titulo">Servicios de consultoría educativa</h2>
+        <nav class="panel" data-panel="educativa" aria-label="Servicios de consultoría educativa" data-i18n-aria="educativa" hidden>
+          <h2 class="panel-titulo" data-i18n="educativa">Servicios de consultoría educativa</h2>
           <ul class="panel-lista"></ul>
         </nav>
-        <nav class="panel panel-ideas" data-panel="ideas" aria-label="Tejamos ideas, conectando lenguajes" hidden>
-          <h2 class="panel-titulo">Tejamos ideas, conectando lenguajes</h2>
+        <nav class="panel panel-ideas" data-panel="ideas" aria-label="Tejamos ideas, conectando lenguajes" data-i18n-aria="ideas" hidden>
+          <h2 class="panel-titulo" data-i18n="ideas">Tejamos ideas, conectando lenguajes</h2>
           <ul class="panel-lista"></ul>
         </nav>
       </div>
@@ -51,12 +54,12 @@
         <div class="cubo-vista">
           <div class="cubo-iso">
             <div class="cubo" id="cubo">
-              <button class="cara cara-frente cara-patron" data-ir="investigacion" aria-label="Servicios de investigación"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
-              <button class="cara cara-derecha cara-patron" data-ir="educativa" aria-label="Servicios de consultoría educativa"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
-              <button class="cara cara-arriba cara-patron" data-ir="ideas" aria-label="Tejamos ideas, conectando lenguajes"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
+              <button class="cara cara-frente cara-patron" data-ir="investigacion" aria-label="Servicios de investigación" data-i18n-aria="investigacion"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
+              <button class="cara cara-derecha cara-patron" data-ir="educativa" aria-label="Servicios de consultoría educativa" data-i18n-aria="educativa"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
+              <button class="cara cara-arriba cara-patron" data-ir="ideas" aria-label="Tejamos ideas, conectando lenguajes" data-i18n-aria="ideas"><span class="cara-luz" aria-hidden="true"></span><span class="huella" aria-hidden="true"></span></button>
               <div class="cara cara-izq cara-texto" id="cara-oculta" aria-hidden="true"></div>
               <div class="cara cara-atras cara-texto texto-educativa" aria-hidden="true">
-                <p class="cara-titulo">Servicios de consultoría educativa</p>
+                <p class="cara-titulo" data-i18n="educativa">Servicios de consultoría educativa</p>
               </div>
               <div class="cara cara-abajo" aria-hidden="true"></div>
             </div>
@@ -69,11 +72,11 @@
         <div class="mazo-zona" id="mazo-zona" hidden>
           <div class="mazo" id="mazo" role="region" aria-roledescription="mazo de cartas" aria-live="polite"></div>
           <div class="mazo-controles">
-            <button type="button" class="mazo-boton" id="mazo-ant" aria-label="Carta anterior">
+            <button type="button" class="mazo-boton" id="mazo-ant" aria-label="Carta anterior" data-i18n-aria="carta.ant">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <span class="mazo-contador" id="mazo-contador"></span>
-            <button type="button" class="mazo-boton" id="mazo-sig" aria-label="Carta siguiente">
+            <button type="button" class="mazo-boton" id="mazo-sig" aria-label="Carta siguiente" data-i18n-aria="carta.sig">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
@@ -81,13 +84,13 @@
       </div>
     </div>
 
-    <button type="button" class="dock" id="dock">Cambiar menú</button>
+    <button type="button" class="dock" id="dock" data-i18n="dock">Cambiar menú</button>
 
     <!-- Acceso por teclado (oculto hasta recibir foco) -->
-    <div class="selector" role="group" aria-label="Caras del cubo">
-      <button type="button" class="chip" data-ir="investigacion" aria-pressed="false">Investigación</button>
-      <button type="button" class="chip" data-ir="educativa" aria-pressed="false">Consultoría educativa</button>
-      <button type="button" class="chip" data-ir="ideas" aria-pressed="false">Tejamos ideas</button>
+    <div class="selector" role="group" aria-label="Caras del cubo" data-i18n-aria="caras">
+      <button type="button" class="chip" data-ir="investigacion" aria-pressed="false" data-i18n="chip.investigacion">Investigación</button>
+      <button type="button" class="chip" data-ir="educativa" aria-pressed="false" data-i18n="chip.educativa">Consultoría educativa</button>
+      <button type="button" class="chip" data-ir="ideas" aria-pressed="false" data-i18n="chip.ideas">Tejamos ideas</button>
     </div>
   </main>
 
@@ -96,10 +99,10 @@
     <div class="mesa-tablero">
       <header class="mesa-cabeza">
         <div>
-          <p class="mesa-lema">Tejidos destacados</p>
-          <h2 id="mesa-titulo">Portafolio de experiencias</h2>
+          <p class="mesa-lema" data-i18n="mesa.lema">Tejidos destacados</p>
+          <h2 id="mesa-titulo" data-i18n="mesa.titulo">Portafolio de experiencias</h2>
         </div>
-        <button type="button" class="mesa-cerrar" id="mesa-cerrar" aria-label="Cerrar el portafolio">
+        <button type="button" class="mesa-cerrar" id="mesa-cerrar" aria-label="Cerrar el portafolio" data-i18n-aria="mesa.cerrar">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </header>
@@ -114,35 +117,36 @@
               <p class="reproductor-rel" id="reproductor-rel"></p>
             </div>
           </div>
-          <button type="button" class="reproductor-volver" id="reproductor-volver">Volver al mazo</button>
+          <button type="button" class="reproductor-volver" id="reproductor-volver" data-i18n="volver">Volver al mazo</button>
         </div>
       </div>
-      <div class="botonera" role="group" aria-label="Casos del portafolio">
-        <button type="button" class="mazo-boton" id="caso-ant" aria-label="Caso anterior">
+      <div class="botonera" role="group" aria-label="Casos del portafolio" data-i18n-aria="casos">
+        <button type="button" class="mazo-boton" id="caso-ant" aria-label="Caso anterior" data-i18n-aria="caso.ant">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <ul class="botonera-casos" id="botonera-casos"></ul>
-        <button type="button" class="mazo-boton" id="caso-sig" aria-label="Caso siguiente">
+        <button type="button" class="mazo-boton" id="caso-sig" aria-label="Caso siguiente" data-i18n-aria="caso.sig">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <section class="fichas" aria-labelledby="fichas-titulo">
-        <h3 id="fichas-titulo">Con quienes hemos tejido</h3>
+        <h3 id="fichas-titulo" data-i18n="fichas">Con quienes hemos tejido</h3>
         <ul class="fichas-lista" id="fichas"></ul>
       </section>
     </div>
   </div>
 
-  <footer class="pie">Oka Consultores · Bogotá, Colombia · NIT 901361754-1</footer>
+  <footer class="pie" data-i18n="pie">Oka Consultores · Bogotá, Colombia · NIT 901361754-1</footer>
 
   <template id="tpl-investigacion">
-    <p class="cara-titulo">Servicios de investigación</p>
+    <p class="cara-titulo" data-i18n="investigacion">Servicios de investigación</p>
   </template>
   <template id="tpl-ideas">
-    <p class="cara-titulo">Tejamos ideas, conectando lenguajes</p>
+    <p class="cara-titulo" data-i18n="ideas">Tejamos ideas, conectando lenguajes</p>
   </template>
 
   <script src="js/contenidos.js"></script>
+  <script src="js/idiomas.js"></script>
   <script src="js/cubo.js"></script>
 </body>
 </html>
